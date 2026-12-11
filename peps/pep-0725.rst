@@ -518,7 +518,7 @@ In Core Metadata, an external dependency specifier MUST be written as a string: 
 identifier, followed by a space and the version constraint optionally wrapped
 in parentheses (if any), followed by ``;`` and the environment markers (if any).
 For example::
-  
+
   pkg:generic/libffi
   pkg:generic/libffi (>=3)
   pkg:generic/libffi; sys_platform == 'win32'
@@ -838,13 +838,13 @@ PyEnchant 3.2.2
 .. code:: toml
 
     [external.dependencies]
-      # libenchant is needed on all platforms but vendored into wheels
-      # distributed on PyPI for Windows. Hence choose to encode that in
-      # the metadata. Note: there is no completely unambiguous way to do
-      # this; another choice is to leave out the environment marker in the
-      # source distribution and either live with the unnecessary ``METADATA``
-      # entry in the distributed Windows wheels, or to apply a patch to this
-      # metadata when building those wheels.
+    # libenchant is needed on all platforms but vendored into wheels
+    # distributed on PyPI for Windows. Hence choose to encode that in
+    # the metadata. Note: there is no completely unambiguous way to do
+    # this; another choice is to leave out the environment marker in the
+    # source distribution and either live with the unnecessary ``METADATA``
+    # entry in the distributed Windows wheels, or to apply a patch to this
+    # metadata when building those wheels.
     "pkg:github/abiword/enchant" = { marker = "platform_system!='Windows'" }
 
 ``PKG-INFO`` / ``METADATA`` content:
@@ -1123,8 +1123,8 @@ version 2.4. Essentially: ``name [(version)][; environment marker]`` (with
 square brackets denoting optional fields). It is not defined what valid strings
 for ``name`` are; the example in the specification uses both "C" as a language
 name, and "libpng" as a package name. Tightening up the semantics would be
-backwards incompatible, and leaving it as is seems unsatisfactory. DepURLs
-would need to be decomposed to fit in this syntax.
+backwards incompatible, and leaving it as is seems unsatisfactory. It may also
+break existing (yet undocumented) usage in the wild.
 
 Allowing use of ecosystem-specific version comparison semantics
 ---------------------------------------------------------------
@@ -1134,10 +1134,7 @@ semantics for version comparisons don't quite work. For example, ``1.2.3a`` may
 indicate a release subsequent to ``1.2.3`` rather than an alpha version. To
 handle such cases correctly, it would be necessary to allow arbitrary
 versioning schemes. The authors of this PEP consider the added value of
-allowing that is not justified by the additional complexity. If desired, a
-package author can use either a code comment or the ``qualifier`` field of a
-DepURL (see the Versioning section under Rationale) to capture this level of
-detail.
+allowing that is not justified by the additional complexity.
 
 Open Issues
 ===========
