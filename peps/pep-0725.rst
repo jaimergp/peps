@@ -37,6 +37,10 @@ Cross compilation is taken into account by distinguishing between build and host
 Optional build-time and runtime dependencies are supported too, in a manner analogous
 to how that is supported in the ``[project]`` table.
 
+External dependencies are identified by `PURL`_ (Package URL) strings, used as the keys
+of TOML tables whose values hold the version constraints and environment markers (if any).
+This PEP also defines a central registry of canonical identifiers to help authors populate
+these tables.
 
 Motivation
 ==========
