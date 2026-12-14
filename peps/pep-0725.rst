@@ -1208,4 +1208,4 @@ CC0-1.0-Universal license, whichever is more permissive.
 .. _poetry-external-dependencies: https://pypi.org/project/poetry-external-dependencies/
 .. _PyO3/maturin@5b0e4808: https://github.com/PyO3/maturin/commit/5b0e4808bb8852fe796cd2848932a35fbb14de8b
 .. _elfdeps: https://github.com/python-wheel-build/elfdeps/
-.. _virtual: https://github.com/package-url/purl-spec/blob/main/types/virtual-definition.json
+.. _virtual: https://packageurl.org/docs/purl-spec/types/definitions/virtual-definition
