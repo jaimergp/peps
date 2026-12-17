@@ -515,16 +515,13 @@ constraints are needed on each platform, then the array form applies:
     ]
 
 In Core Metadata, an external dependency specifier MUST be written as a string: the
-identifier, followed by a space and the version constraint optionally wrapped
-in parentheses (if any), followed by ``;`` and the environment markers (if any).
-For example::
+identifier, followed by a space and the version constraint, followed by ``;`` and
+the environment markers (if any). For example::
 
   pkg:generic/libffi
-  pkg:generic/libffi (>=3)
+  pkg:generic/libffi >=3
   pkg:generic/libffi; sys_platform == 'win32'
-  pkg:generic/libffi (>=3); sys_platform == 'win32'
-
-.. todo: optional or required parentheses as in Requires-Dist?
+  pkg:generic/libffi >=3; sys_platform == 'win32'
 
 Central registry
 ----------------
