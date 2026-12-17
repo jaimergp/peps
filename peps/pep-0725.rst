@@ -3,7 +3,8 @@ Title: Specifying external dependencies in pyproject.toml
 Author: Pradyun Gedam <pradyunsg@gmail.com>,
         Ralf Gommers <ralf.gommers@gmail.com>,
         Michał Górny <mgorny@quansight.com>,
-        Jaime Rodríguez-Guerra <jaime.rogue@gmail.com>
+        Jaime Rodríguez-Guerra <jaime.rogue@gmail.com>,
+        Michael Sarahan <msarahan@gmail.com>
 Discussions-To: https://discuss.python.org/t/103890
 Status: Draft
 Type: Standards Track
