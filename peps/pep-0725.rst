@@ -485,13 +485,11 @@ An external dependency specifier is made of three fields:
 - Required: A valid `PURL`_ identifier. It MUST NOT include a version component or
   a ``vers`` qualifier. Version information is provided separately.
 - An optional version constraint, which MUST be a regular `version specifier`_
-  (PEP 440 semantics) as a single literal or a range, with the restriction
-  that only the following operators may be used: ``>=``, ``>``, ``<``, ``<=``,
-  ``==``, ``,``.
+  (PEP 440 semantics), with the restriction that only the following operators may
+  be used: ``>=``, ``>``, ``<``, ``<=``, ``==``, ``,``. Note that version literals
+  without a preceding operator (e.g. ``2.0``) MUST NOT be used (use ``==2.0`` instead).
 - Optional environment markers, with the same syntax as used in regular `dependency
   specifiers`_ (as originally specified in :pep:`508`).
-
-.. todo: do we want to allow single version literals or require `==` only?
 
 In ``pyproject.toml``, these three fields build entries in a table. The key
 MUST be the identifier, and the value MUST be one of:
