@@ -987,7 +987,17 @@ that metadata gets added to Python packages. Tested metadata for all of the
 top 150 most-downloaded packages from PyPI with published platform-specific
 wheels can be found in `rgommers/external-deps-build`_. This metadata has
 been validated by using it to build wheels from sdists patched with that
-metadata in clean Docker containers.
+metadata in clean Docker containers (for Linux), and fresh VMs (for Windows).
+
+Other examples include:
+
+- `pep725-nix`_ can generate nixpgks derivations for PEP 725 metadata.
+- `Grayskull`_ can use these tables to generate conda recipes from Python packages
+  `since 2024 <https://github.com/conda/grayskull/pull/518>`__.
+- SageMath (a mathematical software distribution) uses this metadata in
+  production already their ``pyproject.toml``
+  `includes <https://github.com/sagemath/sage/blob/6a8ccf05caaac271b2da4cbd3f5403535e0292e6/pyproject.toml#L122>`__
+  a well-populated ``[external]`` table.
 
 Example
 -------
@@ -1226,3 +1236,4 @@ CC0-1.0-Universal license, whichever is more permissive.
 .. _PyO3/maturin@5b0e4808: https://github.com/PyO3/maturin/commit/5b0e4808bb8852fe796cd2848932a35fbb14de8b
 .. _elfdeps: https://github.com/python-wheel-build/elfdeps/
 .. _virtual: https://packageurl.org/docs/purl-spec/types/definitions/virtual-definition
+.. _pep725-nix: https://github.com/arunoruto/pep725-nix
