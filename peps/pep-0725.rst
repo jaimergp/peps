@@ -320,8 +320,8 @@ value is the version constraint, or an inline table with ``version`` and
     "pkg:generic/libffi" = ">=3"
     "pkg:generic/zlib" = { version = "*", marker = "sys_platform == 'linux'" }
     "pkg:generic/xz" = [
-      { version = "1.0", marker = "sys_platform == 'linux'" },
-      { version = "2.0", marker = "sys_platform != 'linux'" }
+      { version = "==1.0", marker = "sys_platform == 'linux'" },
+      { version = "==2.0", marker = "sys_platform != 'linux'" }
     ]
 
 Canonical names of dependencies and ``-dev(el)`` split packages
