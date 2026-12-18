@@ -265,7 +265,7 @@ available via ``vers`` URIs (`see specification <vers>`__)::
 
   vers:type/version-constraint|version-constraint|...
 
-PURL users are supposed to couple a ``pkg:`` URL with a ``vers:`` URL. For example,
+Under this spec, users must couple a ``pkg:`` URL with a ``vers:`` URL. For example,
 to express ``numpy>=2.0``, the PURL equivalent would be ``pkg:pypi/numpy`` plus
 ``vers:pypi/>=2.0``. This can be done with:
 
