@@ -604,7 +604,7 @@ Version bump
 ''''''''''''
 
 Given that the proposed changes are purely additive, the Core Metadata
-version will be bumped to 2.6.
+version will be bumped to 2.8 (or the next minor version).
 
 This will only impact PyPI and tools that want to support external runtime dependencies,
 and require no changes otherwise.
