@@ -282,7 +282,6 @@ while ``~=`` isn't).
 
 Some examples:
 
-- ``"pkg:pypi/numpy" = "2.0"``: ``numpy`` pinned at exactly version 2.0.
 - ``"pkg:pypi/numpy" = ">=2.0"``: ``numpy`` with version greater or equal than 2.0.
 - ``"pkg:virtual/interface/lapack" = ">=3.7.1"``: any package implementing the
   LAPACK interface for version greater or equal than ``3.7.1``.
