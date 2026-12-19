@@ -90,15 +90,14 @@ At the moment, information on external dependencies is only captured in
 installation documentation of individual packages. It is hard to maintain for
 package authors and tends to go out of date. It's also hard for users and
 distro packagers to find it. Having a canonical place to record this dependency
-information will improve this situation.
+information will improve this situation, and this is what we want to achieve by
+defining the ``[external]`` tables.
 
-This PEP is not trying to specify how the external dependencies should be used,
-nor a mechanism to implement a name mapping from names of individual packages
-that are canonical for Python projects published on PyPI to those of other
-packaging ecosystems. This PEP does define a central registry of canonical
-identifiers (see `Central registry`_). A name mapping mechanism was proposed in
-:pep:`804`, which is currently deferred.
-
+This PEP also proposes a central registry of canonical PURLs (see `Central
+registry`_) to help users choose suitable identifiers for their external
+dependencies. This PEP does not try to specify how this metadata should be
+*used* or mapped to target ecosystems. Those aspects are covered by :pep:`804`,
+which is currently deferred.
 
 Rationale
 =========
