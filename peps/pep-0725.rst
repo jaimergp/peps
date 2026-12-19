@@ -283,8 +283,8 @@ while ``~=`` isn't).
 Some examples:
 
 - ``"pkg:pypi/numpy" = ">=2.0"``: ``numpy`` with version greater or equal than 2.0.
-- ``"pkg:virtual/interface/lapack" = ">=3.7.1"``: any package implementing the
-  LAPACK interface for version greater or equal than ``3.7.1``.
+- ``"pkg:virtual/interface/lapack" = ">=3.7.1,<4"``: any package implementing the
+  LAPACK interface for version greater or equal than ``3.7.1`` and less than ``4``.
 - ``"pkg:generic/zlib" = "*"``: any version of ``zlib``.
 
 The versioning scheme for particular virtual packages, in case that isn't
