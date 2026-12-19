@@ -839,7 +839,7 @@ PyEnchant 3.2.2
 
     [external.dependencies]
     # libenchant is needed on all platforms but vendored into wheels
-    # distributed on PyPI for Windows. Hence choose to encode that in
+    # distributed on PyPI for Windows. Use a marker to express that in
     # the metadata. Note: there is no completely unambiguous way to do
     # this; another choice is to leave out the environment marker in the
     # source distribution and either live with the unnecessary ``METADATA``
