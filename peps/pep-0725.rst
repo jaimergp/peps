@@ -550,14 +550,16 @@ as canonical. More specifically:
   recognized as canonical by the central registry.
 
 The registry maintainers decide which entry of a collection of aliases is
-preferred as canonical, which namespaces the ``virtual`` type accepts, and which
-versioning scheme applies to each virtual package.
+preferred as canonical, and which versioning scheme applies to each virtual
+package.
 
 The registry is a JSON document named ``registry.json``, validated by
-`this JSON schema <https://raw.githubusercontent.com/jaimergp/external-metadata-registry/main/data/v1/registry.schema.json>`__.
+`this JSON schema <https://raw.githubusercontent.com/jaimergp/external-metadata-registry/main/data/v2/registry.schema.json>`__.
 Its top-level keys are ``$schema`` (optional; the URL of the schema),
-``schema_version`` (optional; an integer) and ``definitions`` (required; an
-array). Each entry in ``definitions`` is defined as:
+``schema_version`` (optional; a ``MAJOR.MINOR`` string) and ``definitions``
+(required; a mapping of PURLs to ``definition`` objects).
+
+Each ``definition`` is defined as:
 
 .. list-table::
     :header-rows: 1
@@ -566,22 +568,20 @@ array). Each entry in ``definitions`` is defined as:
     * - Field
       - Type
       - Description
-    * - ``id`` (required)
-      - ``string``
-      - The identifier. MUST be a valid PURL, without version.
     * - ``description``
       - ``string``
       - Free-form field to add some details about the package. Allows Markdown.
+    * - ``alias_of``
+      - ``string``
+      - Another PURL in the registry that this entry is equivalent to. Entries
+        without ``alias_of`` fields are considered canonical. This field MUST
+        NOT be present in ``pkg:virtual/`` definitions. 
     * - ``provides``
       - ``string | list[string]``
-      - Identifiers this entry connects to. Useful to annotate aliases (e.g.
-        ``pkg:generic/arrow`` and ``pkg:github/apache/arrow``) or virtual package
-        implementations (e.g. ``pkg:generic/gcc`` would provide
-        ``pkg:virtual/compiler/c``). This field MUST NOT be present in
-        ``pkg:virtual/`` definitions. Entries without ``provides`` content or, if
-        populated, only with ``pkg:virtual/`` identifiers, are considered canonical.
+      - Virtual PURL(s) this entry implements. This field MUST NOT be present in
+        ``pkg:virtual/*`` definitions.
     * - ``urls``
-      - ``string | list[string] | dict[string, string]``
+      - ``string | list[string]``
       - Hyperlinks to web locations that provide more information about the definition.
 
 .. todo: Drop urls?
