@@ -260,8 +260,8 @@ Versioning
 PURLs support fixed versions via the ``@`` component of the URL. For example,
 ``numpy===2.0`` can be expressed as ``pkg:pypi/numpy@2.0``.
 
-Support in PURL for version expressions and ranges beyond a fixed version is
-available via ``vers`` URIs (`see specification <vers>`__)::
+Support in the PURL specification for version expressions and ranges beyond a
+fixed version is available via ``vers`` URIs (`see specification <vers>`__)::
 
   vers:type/version-constraint|version-constraint|...
 
