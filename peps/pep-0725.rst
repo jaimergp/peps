@@ -296,7 +296,7 @@ Environment markers
 
 Regular environment markers (as originally defined in :pep:`508`) may
 be attached to each external dependency. PURL qualifiers, which use ``?``
-followed by a package type-specific dependency specifier component, should not
+followed by a package type-specific dependency specifier component, must not
 be used for the purposes for which environment markers suffice. The reason for this is
 pragmatic: environment markers are already used for other metadata in
 ``pyproject.toml``, hence any tooling that is used with ``pyproject.toml`` is
@@ -306,6 +306,14 @@ specify a Conan or conda channel, or a RubyGems platform).
 
 We name the combination of a PURL, a version constraint and environment markers
 "external dependency specifiers", analogously to the existing `dependency specifiers`_.
+
+For example, instead of trying to do this::
+
+  "pkg:generic/name?os=linux" = ">=2"
+
+Do this::
+
+  "pkg:generic/name" = { version = ">=2", marker = "sys_platform == 'linux'" }
 
 External dependency tables
 ''''''''''''''''''''''''''
