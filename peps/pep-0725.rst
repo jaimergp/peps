@@ -468,15 +468,14 @@ Canonical identifiers
 ---------------------
 
 Many packages can be referred to with more than one PURL (e.g.,
-``pkg:generic/arrow`` and ``pkg:github/apache/arrow``). This is central to the design
-behind the PURL specification. A central registry of canonical identifiers makes
-it possible to validate ``[external]`` tables, and gives downstream tools a stable
-set of identifiers to map to their own package names.
-
-The registry was originally part of :pep:`804`, together with a federated name
-mapping mechanism. That mapping machinery imposes a significant burden on its
-maintainers and needs adoption before it is proven useful, so :pep:`804` has been
-deferred. The registry is useful on its own, hence it is specified in this PEP.
+``pkg:generic/arrow`` and ``pkg:github/apache/arrow``). This is central to the
+design behind the PURL specification. By collecting the most common PURLs to
+identify popular libraries and adding a mechanism to express a one-way "alias
+of" relationship, we can label some of them as "canonical": the parent nodes of
+the alias subgraphs. A central registry of canonical identifiers makes it
+possible to validate ``[external]`` tables (e.g. lint unknown entries, suggest
+typo fixes, or propose to replace aliases), and gives hypothetical downstream
+tools a stable set of identifiers to map to their own package names. 
 
 Specification
 =============
@@ -1161,6 +1160,21 @@ for ``name`` are; the example in the specification uses both "C" as a language
 name, and "libpng" as a package name. Tightening up the semantics would be
 backwards incompatible, and leaving it as is seems unsatisfactory. It may also
 break existing (yet undocumented) usage in the wild.
+
+Providing a mapping mechanism
+-----------------------------
+
+The central registry was originally part of :pep:`804`, together with a
+federated name mapping mechanism. This would allow target ecosystems to
+generate the necessary instructions to install the packages that provide such
+external dependencies. The federated aspect comes from delegating the
+maintenance of these mappings to the target ecosystems.
+
+However, the mapping machinery is a complex schema that require the
+collaboration of multiple moving parts to be successful as a whole. To be
+useful, it needs a well populated source. That's why we decided to integrate
+the registry in this PEP: it is useful on its own and will accelerate its
+adoption.
 
 Allowing use of ecosystem-specific version comparison semantics
 ---------------------------------------------------------------
