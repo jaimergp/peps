@@ -265,7 +265,7 @@ available via ``vers`` URIs (`see specification <vers>`__)::
 
   vers:type/version-constraint|version-constraint|...
 
-PURL users are supposed to couple a ``pkg:`` URL with a ``vers:`` URL. For example,
+Under this spec, users must couple a ``pkg:`` URL with a ``vers:`` URL. For example,
 to express ``numpy>=2.0``, the PURL equivalent would be ``pkg:pypi/numpy`` plus
 ``vers:pypi/>=2.0``. This can be done with:
 
@@ -282,7 +282,6 @@ while ``~=`` isn't).
 
 Some examples:
 
-- ``"pkg:pypi/numpy" = "2.0"``: ``numpy`` pinned at exactly version 2.0.
 - ``"pkg:pypi/numpy" = ">=2.0"``: ``numpy`` with version greater or equal than 2.0.
 - ``"pkg:virtual/interface/lapack" = ">=3.7.1"``: any package implementing the
   LAPACK interface for version greater or equal than ``3.7.1``.
