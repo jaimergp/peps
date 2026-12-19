@@ -278,7 +278,7 @@ PURL ``version`` component. Instead, the version constraint is given in the valu
 of each entry, and accepts version range specifiers with semantics that are a
 subset of :pep:`440` semantics. The allowed operators are those that are widely
 available across package managers (e.g., ``==``, ``>`` and ``>=`` are common,
-while ``~=`` isn't).
+while ``~=`` isn't). See :ref:`external-dependency-spec`.
 
 Some examples:
 
@@ -476,6 +476,8 @@ Specification
 
 If metadata is improperly specified then tools MUST raise an error to notify
 the user about their mistake.
+
+.. _external-dependency-spec:
 
 External dependency specifiers
 ------------------------------
