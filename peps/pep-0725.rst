@@ -273,8 +273,8 @@ to express ``numpy>=2.0``, the PURL equivalent would be ``pkg:pypi/numpy`` plus
   URL qualifier: ``pkg:pypi/numpy?vers=vers:pypi%2F%3E%3D2.0``.
 
 Since none of these options are very ergonomic, this PEP explicitly rejects the
-PURL ``version`` component. Instead, the version constraint is given in the value
-of each entry, and accepts version range specifiers with semantics that are a
+PURL ``version`` component. Instead, the version constraints are given in the value
+of each entry, and accept version range specifiers with semantics that are a
 subset of :pep:`440` semantics. The allowed operators are those that are widely
 available across package managers (e.g., ``==``, ``>`` and ``>=`` are common,
 while ``~=`` isn't). See :ref:`external-dependency-spec`.
@@ -303,9 +303,6 @@ likely to already have a robust implementation to parse it. And we do not
 expect to need the extra possibilities that PURL qualifiers provide (e.g., to
 specify a Conan or conda channel, or a RubyGems platform).
 
-We name the combination of a PURL, a version constraint and environment markers
-"external dependency specifiers", analogously to the existing `dependency specifiers`_.
-
 For example, instead of trying to do this::
 
   "pkg:generic/name?os=linux" = ">=2"
@@ -314,13 +311,16 @@ Do this::
 
   "pkg:generic/name" = { version = ">=2", marker = "sys_platform == 'linux'" }
 
+We name the combination of a PURL, version constraints and environment markers
+"external dependency specifiers", analogously to the existing `dependency specifiers`_.
+
 External dependency tables
 ''''''''''''''''''''''''''
 
 External dependency specifiers are written as TOML tables, in the style of the
-dependency tables used by Cargo, uv, Poetry or Pixi. Each key is a PURL, and its
-value is the version constraint, or an inline table with ``version`` and
-``marker`` keys, or an array of such inline tables::
+dependency tables used by Cargo, uv, Poetry or Pixi. Each key is a PURL, mapping to
+its version constraints, or an inline table with ``version`` and ``marker`` keys,
+or an array of such inline tables::
 
     [external.host-requires]
     "pkg:generic/libffi" = ">=3"
@@ -492,7 +492,7 @@ An external dependency specifier is made of three fields:
 
 - Required: A valid `PURL`_ identifier. It MUST NOT include a version component or
   a ``vers`` qualifier. Version information is provided separately.
-- An optional version constraint, which MUST be a regular `version specifier`_
+- Optional version constraints, which MUST be expressed as a regular `version specifier`_
   (PEP 440 semantics), with the restriction that only the following operators may
   be used: ``>=``, ``>``, ``<``, ``<=``, ``==``, ``,``. Note that version literals
   without a preceding operator (e.g. ``2.0``) MUST NOT be used (use ``==2.0`` instead).
@@ -502,12 +502,12 @@ An external dependency specifier is made of three fields:
 In ``pyproject.toml``, these three fields build entries in a table. The key
 MUST be the identifier, and the value MUST be one of:
 
-- A string with the version constraint. ``"*"`` means any version.
-- An inline table with the optional keys ``version`` (the version constraint,
+- A string with the version constraints. ``"*"`` means any version.
+- An inline table with the optional keys ``version`` (the version constraints,
   ``"*"`` by default) and ``marker`` (the environment markers; none by default).
   No other keys are allowed.
-- An array of such inline tables, to give different version constraints depending
-  on the environment markers.
+- An array of such inline tables, to give different version constraints sets
+  depending on the environment markers.
 
 For example, ``"pkg:generic/libffi" = ">=3"`` is equivalent to
 ``"pkg:generic/libffi" = { version = ">=3" }``. If different
@@ -521,7 +521,7 @@ constraints are needed on each platform, then the array form applies:
     ]
 
 In Core Metadata, an external dependency specifier MUST be written as a string: the
-identifier, followed by a space and the version constraint, followed by ``;`` and
+identifier, followed by a space and the version constraints, followed by ``;`` and
 the environment markers (if any). For example::
 
   pkg:generic/libffi
@@ -1057,7 +1057,7 @@ You would fail the validation:
       }
     }
   )
-  InvalidExternalEntryError: [external.build-requires] 'pkg:generic/libffi@3.4' must not include a version. Pass the version constraint as the value instead (e.g. "pkg:generic/name" = ">=1.0").
+  InvalidExternalEntryError: [external.build-requires] 'pkg:generic/libffi@3.4' must not include a version. Pass the version constraints as the value instead (e.g. "pkg:generic/name" = ">=1.0").
 
 
 Rejected Ideas
@@ -1228,7 +1228,7 @@ CC0-1.0-Universal license, whichever is more permissive.
 .. _setuptools metadata: https://setuptools.readthedocs.io/en/latest/setuptools.html#metadata
 .. _SPDX: https://spdx.dev/
 .. _PURL: https://github.com/package-url/purl-spec/
-.. _version specifier: https://packaging.python.org/en/latest/specifications/version-specifiers/
+.. _version specifier: https://packaging.python.org/en/latest/specifications/version-specifiers/#id5
 .. _dependency specifiers: https://packaging.python.org/en/latest/specifications/dependency-specifiers/
 .. _dependency groups specification: https://packaging.python.org/en/latest/specifications/dependency-groups/
 .. _packageurl-python: https://pypi.org/project/packageurl-python/
