@@ -336,9 +336,8 @@ sometimes split into multiple separate packages to keep install sizes
 manageable. More often than not, such package splits are not defined or
 recognized by the maintainers of a package, and it's therefore ambiguous what
 any split would mean. Hence, such splits should not be reflected in the
-``[external]`` table. It is not possible to specify this in a reasonable way
-that works across distros, hence only the canonical name should be used in
-``[external]``.
+``[external]`` table. Since it is not possible to specify this in a reasonable way
+that works across distros, only the canonical name should be used in ``[external]``.
 
 The intended meaning of using a PURL is "the full package with the name
 specified". I.e., including all installable artifacts that are part of the
