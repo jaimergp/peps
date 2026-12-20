@@ -1020,11 +1020,11 @@ metadata in clean Docker containers (for Linux), and fresh VMs (for Windows).
 
 Other examples include:
 
-- `pep725-nix`_ can generate nixpgks derivations for PEP 725 metadata.
+- `pep725-nix`_ can generate nixpkgs derivations for PEP 725 metadata.
 - `Grayskull`_ can use these tables to generate conda recipes from Python packages
   `since 2024 <https://github.com/conda/grayskull/pull/518>`__.
 - SageMath (a mathematical software distribution) uses this metadata in
-  production already their ``pyproject.toml``
+  production already: their ``pyproject.toml``
   `includes <https://github.com/sagemath/sage/blob/6a8ccf05caaac271b2da4cbd3f5403535e0292e6/pyproject.toml#L122>`__
   a well-populated ``[external]`` table.
 
