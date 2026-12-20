@@ -591,6 +591,23 @@ Each ``definition`` is defined as:
       - Hyperlinks to web locations that provide more information about the definition.
 
 
+Governance and guiding principles
+'''''''''''''''''''''''''''''''''
+
+The Python Packaging Council will nominate a delegated maintenance team seeded
+with the PEP authors, and reserves the right to intervene in case there are
+major disagreements among the central registry maintainers. The registry MUST
+be hosted in infrastructure controlled by the council.
+
+The resulting team will be granted permission to operate the registry, including:
+
+- Adding, modifying or removing entries in the registry
+- Triaging community contributions
+- Deciding which entries are considered canonical
+- Updating the schemas to adapt to new needs
+- Distributing the output documents to the Python community
+- Adding co-maintainers to the team as they see fit
+
 Changes in Core Metadata
 ------------------------
 
