@@ -243,8 +243,8 @@ Virtual package specification
 
 For compilers and libraries where any package that provides the same interface
 would work, PURL offers the `virtual`_ type, with two *namespaces*: ``compiler`` and
-``interface``, respectively. This is then followed by the *name*, set to
-the most common name for the interface or language. Some examples include::
+``interface``, respectively. This is then followed by the *name*. Some examples
+include::
 
   pkg:virtual/compiler/c
   pkg:virtual/compiler/cpp
@@ -287,8 +287,8 @@ Some examples:
 - ``"pkg:generic/zlib" = "*"``: any version of ``zlib``.
 
 The versioning scheme for particular virtual packages, in case that isn't
-unambiguously defined by an upstream project or standard, will be defined in
-the central registry (see below).
+unambiguously defined by an upstream project or standard, will be documented in
+the ``description`` of their entries in the central registry (see below).
 
 Environment markers
 '''''''''''''''''''
@@ -475,7 +475,7 @@ of" relationship, we can label some of them as "canonical": the parent nodes of
 the alias subgraphs. A central registry of canonical identifiers makes it
 possible to validate ``[external]`` tables (e.g. lint unknown entries, suggest
 typo fixes, or propose to replace aliases), and gives hypothetical downstream
-tools a stable set of identifiers to map to their own package names. 
+tools a stable set of identifiers to map to their own package names.
 
 Specification
 =============
@@ -551,13 +551,17 @@ as canonical. More specifically:
 
 The registry maintainers decide which entry of a collection of aliases is
 preferred as canonical, and which versioning scheme applies to each virtual
-package.
+package (documented in the ``description`` of its entry).
 
 The registry is a JSON document named ``registry.json``, validated by
 `this JSON schema <https://raw.githubusercontent.com/jaimergp/external-metadata-registry/main/data/v2/registry.schema.json>`__.
 Its top-level keys are ``$schema`` (optional; the URL of the schema),
 ``schema_version`` (optional; a ``MAJOR.MINOR`` string) and ``definitions``
 (required; a mapping of PURLs to ``definition`` objects).
+
+The keys of ``definitions`` MUST be valid PURLs without a version component.
+They MUST be in normalized form (i.e. parsing and serializing them again yields
+the same string), with lowercase type, namespace and name.
 
 Each ``definition`` is defined as:
 
@@ -573,18 +577,18 @@ Each ``definition`` is defined as:
       - Free-form field to add some details about the package. Allows Markdown.
     * - ``alias_of``
       - ``string``
-      - Another PURL in the registry that this entry is equivalent to. Entries
-        without ``alias_of`` fields are considered canonical. This field MUST
-        NOT be present in ``pkg:virtual/`` definitions. 
+      - A canonical PURL in the registry that this entry is equivalent to.
+        Canonical PURLs are those without an ``alias_of``. ``pkg:virtual/``
+        entries MAY only be aliases of other ``pkg:virtual/`` entries; non-
+        virtual entries MUST NOT.
     * - ``provides``
-      - ``string | list[string]``
-      - Virtual PURL(s) this entry implements. This field MUST NOT be present in
-        ``pkg:virtual/*`` definitions.
+      - ``list[string]``
+      - ``pkg:virtual/`` entries of the registry that this entry implements.
+        This field MUST NOT be present in ``pkg:virtual/`` definitions, nor in
+        aliases, which inherit it from the canonical entry they refer to.
     * - ``urls``
-      - ``string | list[string]``
+      - ``list[string]``
       - Hyperlinks to web locations that provide more information about the definition.
-
-.. todo: Drop urls?
 
 
 Changes in Core Metadata
@@ -784,7 +788,7 @@ NAVis 1.4.0
     r = ["rpy2"]
 
     [external.build-requires]
-    "pkg:generic/XCB" = { marker = "platform_system=='Linux'" }
+    "pkg:generic/libxcb" = { marker = "platform_system=='Linux'" }
 
     [external.optional-dependencies.nat]
     "pkg:cran/nat" = "*"
