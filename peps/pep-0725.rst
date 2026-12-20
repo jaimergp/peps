@@ -579,7 +579,7 @@ Each ``definition`` is defined as:
       - ``string``
       - A canonical PURL in the registry that this entry is equivalent to.
         Canonical PURLs are those without an ``alias_of``. ``pkg:virtual/``
-        entries MAY only be aliases of other ``pkg:virtual/`` entries; non-
+        entries MAY only be aliases of other ``pkg:virtual/`` entries; non
         virtual entries MUST NOT.
     * - ``provides``
       - ``list[string]``
