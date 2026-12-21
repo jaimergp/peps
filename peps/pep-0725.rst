@@ -12,6 +12,7 @@ Topic: Packaging
 Created: 17-Aug-2023
 Post-History: `18-Aug-2023 <https://discuss.python.org/t/31888>`__,
               `22-Sep-2025 <https://discuss.python.org/t/103890>`__,
+              `09-Dec-2026 <https://discuss.python.org/t/103890/106>`__
 
 
 Abstract
@@ -29,7 +30,7 @@ are for specifying three types of *required* dependencies:
 2. ``host-requires``, build dependencies needed for the host machine but also needed at build time.
 3. ``dependencies``, needed at runtime on the host machine but not needed at build time.
 
-These three keys also have their *optional* ``external`` counterparts (``optional-build-requires``,
+These three keys also have their *optional*  counterparts (``optional-build-requires``,
 ``optional-host-requires``, ``optional-dependencies``), which have the same role that
 ``project.optional-dependencies`` plays for ``project.dependencies``. Finally,
 ``dependency-groups`` offers the same functionality as :pep:`735` but for external
@@ -48,8 +49,8 @@ Motivation
 ==========
 
 Python packages may have dependencies on build tools, libraries, command-line
-tools, or other software that is not present on PyPI. Currently there is no way
-to express those dependencies in standardized metadata
+tools, or other software that is not present on PyPI_. Currently there is no way
+to express those dependencies in standardized metadata [#pkgconfig-specification]_,
 [#singular-vision-native-deps]_, [#pypacking-native-deps]_. Key motivators for
 this PEP are to:
 
@@ -217,14 +218,14 @@ This PEP uses PURLs without their ``version`` component to identify external
 dependencies. Version constraints and environment markers are specified separately
 (see `External dependency tables`_) for readability and ergonomics.
 
-As an example, the PURL for the ``requests`` package on PyPI is::
+As an example, the PURL for the ``requests`` package on PyPI_ is::
 
     pkg:pypi/requests
 
 Adopting PURLs to specify external dependencies in
 ``pyproject.toml`` solves a number of problems at once, and there are already
 implementations of the specification in Python and multiple other languages. PURL is
-also already supported by dependency-related tooling like SPDX (see
+also already supported by dependency-related tooling like SPDX_ (see
 `External Repository Identifiers in the SPDX 2.3 spec <https://spdx.github.io/spdx-spec/v2.3/external-repository-identifiers/#f35-purl>`__),
 the `Open Source Vulnerability format <https://ossf.github.io/osv-schema/#affectedpackage-field>`__,
 and the `Sonatype OSS Index <https://ossindex.sonatype.org/doc/coordinates>`__;
@@ -262,7 +263,7 @@ Some examples:
 - ``"pkg:generic/zlib" = "*"``: any version of ``zlib``.
 - ``"pkg:pypi/numpy" = ">=2.0"``: ``numpy`` with version greater or equal than 2.0.
 - ``"pkg:virtual/interface/lapack" = ">=3.7.1,<4"``: any package implementing the
-  LAPACK interface for version greater or equal than ``3.7.1`` and less than ``4``.
+  LAPACK_ interface for version greater or equal than ``3.7.1`` and less than ``4``.
 
 Environment markers
 '''''''''''''''''''
@@ -430,7 +431,7 @@ in different top-level tables, hence why we still prefer to have
 Optional dependencies versus dependency groups
 ''''''''''''''''''''''''''''''''''''''''''''''
 
-The rationale for having ``external.dependency-groups`` is identical for the
+The rationale for having ``external.dependency-groups`` is identical to the
 rationale given in :pep:`735` for introducing ``[dependency-groups]``. The
 intended usage and semantics of inclusion/exclusion into Core Metadata
 is thus identical to ``[dependency-groups]``.
@@ -962,7 +963,7 @@ authors or packaging tooling.
 
 The only change introduced in this PEP that has impact on existing projects is the
 deprecation of the ``Requires-External`` Core Metadata field. We estimate the impact
-of this deprecation to be negligible, given the its low penetration in the ecosystem
+of this deprecation to be negligible, given its low penetration in the ecosystem
 (see Rationale).
 
 The field will still be recognized by existing tools such as `setuptools-ext`_
@@ -999,7 +1000,7 @@ information about that in its documentation, as will tools like ``auditwheel``.
 Reference Implementation
 ========================
 
-This PEP contains a metadata specification, rather that a code feature - hence
+This PEP contains a metadata specification, rather than a code feature - hence
 there will not be code implementing the metadata spec as a whole. However,
 there are parts that do have a reference implementation:
 
@@ -1193,7 +1194,7 @@ generate the necessary instructions to install the packages that provide such
 external dependencies. The federated aspect comes from delegating the
 maintenance of these mappings to the target ecosystems.
 
-However, the mapping machinery is a complex schema that require the
+However, the mapping machinery is a complex schema that requires the
 collaboration of multiple moving parts to be successful as a whole. To be
 useful, it needs a well populated source. That's why we decided to integrate
 the registry in this PEP: it is useful on its own and will accelerate its
@@ -1218,7 +1219,7 @@ None at this time.
 References
 ==========
 
-* The "``pkgconfig`` specification as an alternative to ``ctypes.util.find_library``" thread (2023, Discourse):
+.. [#pkgconfig-specification] The "``pkgconfig`` specification as an alternative to ``ctypes.util.find_library``" thread (2023, Discourse):
    https://discuss.python.org/t/pkgconfig-specification-as-an-alternative-to-ctypes-util-find-library/31379
 
 .. [#singular-vision-native-deps] The "define native requirements metadata"
@@ -1247,8 +1248,6 @@ CC0-1.0-Universal license, whichever is more permissive.
 
 .. _PyPI: https://pypi.org
 .. _Core Metadata: https://packaging.python.org/specifications/core-metadata/
-.. _setuptools: https://setuptools.readthedocs.io/
-.. _setuptools metadata: https://setuptools.readthedocs.io/en/latest/setuptools.html#metadata
 .. _SPDX: https://spdx.dev/
 .. _PURL: https://packageurl.org/docs/purl/introduction
 .. _version specifier: https://packaging.python.org/en/latest/specifications/version-specifiers/#id5
@@ -1256,7 +1255,6 @@ CC0-1.0-Universal license, whichever is more permissive.
 .. _dependency groups specification: https://packaging.python.org/en/latest/specifications/dependency-groups/
 .. _packageurl-python: https://pypi.org/project/packageurl-python/
 .. _vers: https://www.packageurl.org/docs/vers/introduction
-.. _vers implementation for PURL: https://github.com/package-url/purl-spec/pull/139
 .. _pyp2spec: https://github.com/befeleme/pyp2spec
 .. _Grayskull: https://github.com/conda/grayskull
 .. _dh_python: https://www.debian.org/doc/packaging-manuals/python-policy/index.html#dh-python
@@ -1268,11 +1266,10 @@ CC0-1.0-Universal license, whichever is more permissive.
 .. _auditwheel: https://github.com/pypa/auditwheel
 .. _delocate: https://github.com/matthew-brett/delocate
 .. _delvewheel: https://github.com/adang1345/delvewheel
-.. _verspurl: https://github.com/package-url/purl-spec/issues/386
 .. _rgommers/external-deps-build: https://github.com/rgommers/external-deps-build
 .. _pyproject-external: https://github.com/jaimergp/pyproject-external
 .. _external-metadata-registry: https://github.com/jaimergp/external-metadata-registry
-.. _Reference LAPACK: https://github.com/Reference-LAPACK/lapack
+.. _LAPACK: https://github.com/Reference-LAPACK/lapack
 .. _setuptools-ext: https://pypi.org/project/setuptools-ext/
 .. _PyPI JSON API responses: https://docs.pypi.org/api/json/
 .. _pypa/hatch#1712: https://github.com/pypa/hatch/issues/1712
