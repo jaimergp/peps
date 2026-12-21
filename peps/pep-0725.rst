@@ -548,10 +548,13 @@ as canonical. More specifically:
   recognized as canonical by the central registry.
 
 The registry is a JSON document named ``registry.json``, validated by
-`this JSON schema <https://raw.githubusercontent.com/jaimergp/external-metadata-registry/main/data/v2/registry.schema.json>`__.
-Its top-level keys are ``$schema`` (optional; the URL of the schema),
-``schema_version`` (required; a ``MAJOR.MINOR`` string) and ``definitions``
-(required; a mapping of PURLs to ``definition`` objects).
+`this JSON schema
+<https://raw.githubusercontent.com/jaimergp/external-metadata-registry/main/data/v2/registry.schema.json>`__,
+with these top-level keys:
+
+- ``$schema``: optional. A string pointing to the URL of the schema.
+- ``schema_version``: optional. A ``MAJOR.MINOR`` string, defaults to ``"2.0"``.
+- ``definitions``: required. A mapping of strings to ``definition`` objects.
 
 The keys of ``definitions`` MUST be valid PURLs without a version component.
 They MUST be in normalized form as specified in the PURL_ standard.
@@ -598,7 +601,6 @@ The resulting team will be granted permission to operate the registry, including
 - Adding, modifying or removing entries in the registry
 - Triaging community contributions
 - Deciding which entries are considered canonical
-- Updating the schemas to adapt to new needs
 - Distributing the output documents to the Python community
 - Adding co-maintainers to the team as they see fit
 
