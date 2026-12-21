@@ -781,12 +781,13 @@ Pillow 10.1.0
 
     [external.build-requires]
     "pkg:virtual/compiler/c" = "*"
+    "pkg:generic/pkg-config" = "*"
 
     [external.host-requires]
     "pkg:generic/libjpeg" = "*"
     "pkg:generic/zlib" = "*"
 
-    [external.optional-host-requires.extra]
+    [external.optional-host-requires.more-formats]
     "pkg:generic/lcms2" = "*"
     "pkg:generic/freetype" = "*"
     "pkg:generic/libimagequant" = "*"
@@ -808,9 +809,6 @@ NAVis 1.4.0
 
     [project.optional-dependencies]
     r = ["rpy2"]
-
-    [external.build-requires]
-    "pkg:generic/libxcb" = { marker = "platform_system=='Linux'" }
 
     [external.optional-dependencies.nat]
     "pkg:cran/nat" = "*"
@@ -854,7 +852,7 @@ jupyterlab-git 0.41.0
     [external.dependencies]
     "pkg:generic/git" = "*"
 
-    [external.optional-build-requires.dev]
+    [external.dependency-groups.dev]
     "pkg:generic/nodejs" = "*"
 
 ``PKG-INFO`` / ``METADATA`` content:
@@ -884,7 +882,7 @@ PyEnchant 3.2.2
 
 .. code::
 
-  Requires-External-Dep: pkg:github/abiword/enchant; platform_system!="Windows"
+  Requires-External-Dep: pkg:github/abiword/enchant; platform_system!='Windows'
 
 With dependency groups
 ''''''''''''''''''''''
@@ -1055,11 +1053,11 @@ You can use ``pyproject_external.External`` to parse it and manipulate it:
 
   >>> from pyproject_external import External
   >>> external = External.from_pyproject_path("./pyproject.toml")
-  >>> external.validate()
   >>> external.to_dict()
   {'external': {'build-requires': {'pkg:virtual/compiler/c': '*', 'pkg:virtual/compiler/rust': '*', 'pkg:generic/pkg-config': '*'}, 'host-requires': {'pkg:generic/openssl': '>=3', 'pkg:generic/libffi': '*'}}}
   >>> external.build_requires
   [ExternalDependency(id='pkg:virtual/compiler/c', version='', marker=None), ExternalDependency(id='pkg:virtual/compiler/rust', version='', marker=None), ExternalDependency(id='pkg:generic/pkg-config', version='', marker=None)]
+  # version='' in the Python layer denotes "*" in TOML
   >>> external.host_requires[0]
   ExternalDependency(id='pkg:generic/openssl', version='>=3', marker=None)
 
@@ -1070,7 +1068,7 @@ Note the proposed ``[external]`` table was well-formed. With invalid contents su
   [external.build-requires]
   "pkg:generic/libffi@3.4" = "*"
 
-You would fail the validation:
+You would fail the validation at construction:
 
 .. code-block:: python
 
