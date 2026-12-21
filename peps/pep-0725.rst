@@ -416,8 +416,8 @@ for group includes), while external dependencies are tables keyed by PURLs.
 Conflating both would raise significant backwards compatibility issues with
 existing usage.
 
-Strictly speaking, the ``dependency-groups`` schema allows us to define external
-dependencies in per-group sub-tables::
+Strictly speaking, the ``dependency-groups`` schema could be extended to define
+external dependencies in per-group sub-tables::
 
   [dependency-groups]
   dev = [
@@ -723,9 +723,11 @@ and whose value is a table of external dependency specifiers. For each
   of names.
 - `Core metadata`_: N/A
 
-PEP 735 -style dependency groups, but using external dependency specifiers
-instead of PEP 508 strings. Every other detail (e.g. group inclusion, name
-normalization) follows the official `dependency groups specification`_.
+PEP 735 -style dependency groups, but using subtables of external dependency
+specifiers instead of arrays of PEP 508 strings. Group inclusion happens
+within ``external.dependency-groups`` only. Every other detail (e.g.
+resolution algorithm, name normalization) follows the official
+`dependency groups specification`_.
 
 Examples
 --------
