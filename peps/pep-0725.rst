@@ -340,11 +340,13 @@ Python headers and other build support files may also be split. This is the
 same situation as in the section above (because Python is simply a regular
 package in distros). *However*, a ``python-dev|devel`` dependency is special because
 in ``pyproject.toml`` Python itself is an implicit rather than an explicit
-dependency. Hence a choice needs to be made here - add ``python-dev`` implicitly,
+dependency. Hence a choice needs to be made here: add ``python-dev|devel`` implicitly,
 or make each package author add it explicitly under ``[external]``. For
 consistency between Python dependencies and external dependencies, we choose to
 add it implicitly. Python development headers must be assumed to be necessary
-when an ``[external]`` table contains one or more compiler packages.
+when an ``[external].build-requires`` table contains one or more compiler packages.
+Listing it explicitly is allowed, especially when non default versions or markers
+are needed.
 
 New Core Metadata fields
 ------------------------
