@@ -468,7 +468,8 @@ External dependency specifiers
 
 An external dependency specifier is made of three fields:
 
-- Required: A valid `PURL`_ identifier. It MUST NOT include a version component
+- Required: A valid `PURL`_ identifier, normalized as required by the
+  `PURL specification <PURL_>`_. It MUST NOT include a version component
   or a ``vers`` qualifier. Version information is provided separately.
 - Optional version constraints, which MUST be one of:
 
@@ -481,17 +482,17 @@ An external dependency specifier is made of three fields:
 
 - Optional environment marker strings, with the same syntax as used in regular
   `dependency specifiers`_ (as originally specified in :pep:`508`). Empty
-  values MAY be used.
+  values MAY be used to mean the same as unset.
 
 In ``pyproject.toml``, these three fields build entries in a table. The key
 MUST be the identifier, and the value MUST be one of:
 
-- A string with the version constraints. ``"*"`` means any version.
-- An inline table with the optional keys ``version`` (the version constraints,
-  ``"*"`` by default) and ``marker`` (the environment markers; ``""`` by default).
-  No other keys are allowed.
-- An array of such inline tables, to give different version constraints sets
-  depending on the environment markers.
+- A non-empty string with the version constraints. ``"*"`` means any version.
+- An non-empty inline table that allows the optional keys ``version`` (the version
+  constraints, ``"*"`` by default) and ``marker`` (the environment markers;
+  ``""`` by default). No other keys are allowed.
+- An non-empty array of such inline tables, to give different version constraints
+  sets depending on the environment markers.
 
 For example, ``"pkg:generic/libffi" = ">=3"`` is equivalent to
 ``"pkg:generic/libffi" = { version = ">=3" }``. If different
@@ -504,14 +505,16 @@ constraints are needed on each platform, then the array form applies:
       { version = ">=4", marker = "sys_platform != 'win32'" },
     ]
 
-In Core Metadata, an external dependency specifier MUST be written as a string
-following these rules:
+In Core Metadata, an external dependency specifier MUST be written as a string.
+For entries set to an array of inline tables, each inline table results in its own
+string.
 
-- The required PURL identifier goes first, normalized as required by the
-  `PURL specification <PURL_>`_.
-- If the version field is set to a non-default value, it goes next after a
+The string format MUST be formatted like this:
+
+- The normalized PURL identifier goes first.
+- If the version field is not ``"*"`` it goes next after a
   single space separator.
-- If the environment marker field is set to a non-default value, add it after a
+- If the environment marker field is non empty, add it after a
   a semicolon plus a single space separator.
 
 Using square brackets to denote optional fields and angle brackets for
