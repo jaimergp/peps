@@ -240,7 +240,8 @@ As an example, the PURL for the ``requests`` package on PyPI_ is::
 
 Adopting PURLs to specify external dependencies in
 ``pyproject.toml`` solves a number of problems at once, and there are already
-implementations of the specification in Python and multiple other languages. PURL is
+implementations of the specification in Python and multiple other languages. It can be
+seen in package registries like Crates.io and Packagist.org. PURL is
 also already supported by dependency-related tooling like SPDX_ (see
 `External Repository Identifiers in the SPDX 2.3 spec <https://spdx.github.io/spdx-spec/v2.3/external-repository-identifiers/#f35-purl>`__),
 the `Open Source Vulnerability format <https://ossf.github.io/osv-schema/#affectedpackage-field>`__,
