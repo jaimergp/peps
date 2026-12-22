@@ -247,6 +247,13 @@ the `Open Source Vulnerability format <https://ossf.github.io/osv-schema/#affect
 and the `Sonatype OSS Index <https://ossindex.sonatype.org/doc/coordinates>`__;
 not having to wait years before support in such tooling arrives is valuable.
 
+Last but not least, PURL is gaining support for new types that are very fitting
+for the identification of upstream projects. In addition to VCS types like ``github``
+or ``git``, or fallback types like ``generic``, the ``virtual`` type was recently
+approved to express the notion of "any project implementing compiler support for this
+language or this library interface". The upcoming software-id_ type may help
+with projects with no known language registry or upstream repository.
+
 Versioning
 ''''''''''
 
@@ -768,9 +775,9 @@ and whose value is a table of external dependency specifiers. For each
 '''''''''''''''''''''
 
 - Format: A table where each key is the name of the group, and the values are
-  tables of external dependency specifiers. These tables MAY also contain an
-  ``include-group`` key, whose value is the name of another group, or an array
-  of names.
+  tables of external dependency specifiers keyed by PURLs. These tables MAY
+  also contain an ``include-group`` key, whose value is the name of another
+  group, or an array of names.
 - `Core metadata`_: N/A
 
 PEP 735 -style dependency groups, but using subtables of external dependency
@@ -1361,3 +1368,4 @@ CC0-1.0-Universal license, whichever is more permissive.
 .. _elfdeps: https://github.com/python-wheel-build/elfdeps/
 .. _virtual: https://packageurl.org/docs/purl-spec/types/definitions/virtual-definition
 .. _pep725-nix: https://github.com/arunoruto/pep725-nix
+.. _software-id: https://github.com/package-url/purl-spec/blob/27f691f83b2130bfb6cc3af52c1ca5cca8b485f3/docs/decisions/001-add-software-id-PURL-type.md
