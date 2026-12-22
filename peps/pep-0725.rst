@@ -250,9 +250,9 @@ not having to wait years before support in such tooling arrives is valuable.
 
 Last but not least, PURL is gaining support for new types that are very fitting
 for the identification of upstream projects. In addition to VCS types like ``github``
-or ``git``, or fallback types like ``generic``, the ``virtual`` type was recently
+or ``git``, or fallback types like ``generic``, the virtual_ type was recently
 approved to express the notion of "any project implementing compiler support for this
-language or this library interface". The upcoming software-id_ type may help
+language or this library interface". The proposed software-id_ type may help
 with projects with no known language registry or upstream repository.
 
 Versioning
