@@ -163,7 +163,8 @@ so care must be taken when comparing build/host dependencies in
 Note that "target machine" or "target dependency" are not used in this PEP. That
 is typically only relevant for cross-compiling a compiler or other such advanced
 scenarios [#gcc-cross-terminology]_, [#meson-cross]_ -- this is out of scope for
-this PEP.
+this PEP. Borrowing that term to denote *host dependencies* would add confusion
+by challenging an already established terminology system.
 
 Finally, note that while "dependency" is the term most widely used for packages
 needed at build time, the existing key in ``pyproject.toml`` for PyPI
@@ -1000,6 +1001,10 @@ primarily the `Python Packaging User Guide`_. In addition, we expect that any
 build backend that adds support for external dependencies metadata will include
 information about that in its documentation, as will tools like ``auditwheel``.
 
+The cross-compilation terminology (build, host, runtime dependencies) may be
+taught by following `GCC's documentation on the topic
+<https://gcc.gnu.org/onlinedocs/gccint/Configure-Terms.html>`__, with an emphasis
+on how host and target typically mean the same in non-cross-compiled scenarios.
 
 Reference Implementation
 ========================
