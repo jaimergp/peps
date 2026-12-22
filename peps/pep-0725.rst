@@ -1227,6 +1227,13 @@ handle such cases correctly, it would be necessary to allow arbitrary
 versioning schemes. The authors of this PEP consider the added value of
 allowing that is not justified by the additional complexity.
 
+Interaction with ``project.dynamic`` field
+------------------------------------------
+
+The ``external`` table does not interact with ``project.dynamic``.
+This key serves to provide values dynamically *within* the ``project`` table.
+The ``external`` table is a separate top-level field, so there is no overlap.
+
 Open Issues
 ===========
 
