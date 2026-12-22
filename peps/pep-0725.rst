@@ -1009,6 +1009,11 @@ taught by following `GCC's documentation on the topic
 <https://gcc.gnu.org/onlinedocs/gccint/Configure-Terms.html>`__, with an emphasis
 on how host and target typically mean the same in non-cross-compiled scenarios.
 
+External dependency metadata specifies which tools and libraries a project
+requires, but not how its build system discovers or selects them. Distributions
+may need to supply build configuration options or use alternative implementations
+of a dependency. Such packaging-specific choices are outside the scope of this PEP.
+
 Reference Implementation
 ========================
 
