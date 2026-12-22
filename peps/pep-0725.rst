@@ -620,7 +620,7 @@ Governance and guiding principles
 The Python Packaging Council will nominate a delegated maintenance team seeded
 with the PEP authors, and reserves the right to intervene in case there are
 major disagreements among the central registry maintainers. The registry MUST
-be hosted in infrastructure controlled by the council (e.g. the ``pypa`` Github
+be hosted in infrastructure controlled by the council (e.g. the ``pypa`` GitHub
 organization).
 
 The resulting team will be granted permission to operate the registry, including:
@@ -639,14 +639,14 @@ directions:
 - Stability is taken seriously. Backwards incompatible changes should
   be avoided whenever possible.
 - Addition of entries should be motivated by real-world needs of packages hosted
-  on PyPI, and not in pursue of status or recognition.
-- Prefer ecosystem agnostic PURL types instead of specific ones.
+  on PyPI, and not in pursuit of status or recognition.
+- Prefer distribution-agnostic PURL types instead of specific ones.
   The idea is to identify *upstream* sources, not concrete *downstream*
   redistribution.
 - If the project publishes primarily to a language namespace registry
   (Crates.io, npmjs, CRAN), prefer that type to a VCS type or
   ``generic``. This is to avoid issues derived from renames or transfers.
-- Balance ergonomics with specifity. Some upstream projects are popular enough
+- Balance ergonomics with specificity. Some upstream projects are popular enough
   to have an obvious, unambiguous name that can be used under ``generic``.
   Others may need more concrete ones like ``github`` or ``git``.
 - Avoid superfluous qualifiers unless really necessary to distinguish projects
@@ -661,9 +661,9 @@ Some examples::
   pkg:generic/zlib  # unambiguous, concise, preferred
   pkg:github/madler/zlib
 
-  pkg:cargo/uv  # unambiguous Crates.io package, preferred
-  pkg:generic/uv  # ambiguous: uv CLI or libuv library?
-  pkg:github/astral-sh/uv
+  pkg:cargo/fd-find  # crates.io package, preferred
+  pkg:generic/fd  # ambiguous: "fd" names several unrelated tools
+  pkg:github/sharkdp/fd
 
 Ultimately, this may need to be decided on a case by case basis, with
 that preference stated through ``alias_of`` fields that point to the
@@ -1222,7 +1222,8 @@ a good idea.
 
 The authors prefer static identifiers that can be mapped explicitly via well
 known metadata. Ecosystems that do implement these indirections can use them
-to support the infrastructure designed to generate such mappings.
+in their own tooling when translating ``[external]`` identifiers to package
+names.
 
 Adding a ``host-requires`` key under ``[build-system]``
 -------------------------------------------------------
