@@ -75,17 +75,31 @@ and more reliable. In addition, the authors envision other types of tools
 making use of this information, e.g., dependency analysis tools like Repology_,
 Dependabot_ and libraries.io_.
 
-Software bill of materials (SBOM) generation tools may also be able to use this
-information, e.g. for flagging that external dependencies listed in
-``pyproject.toml`` but not contained in wheel metadata are likely vendored
-within the wheel. :pep:`770`, which standardizes how SBOMs are included in
-wheels, contains an instructive section on how that PEP differs from this one.
-
 Packages with external dependencies are typically hard to build from source,
 and error messages from build failures tend to be hard to decipher for end
 users. Missing external dependencies on the end user's system are the most
 likely cause of build failures. If installers can show the required external
 dependencies as part of their error message, this may save users a lot of time.
+
+It doesn't have to be about packaging and distributing software only; the documentation
+for some Python projects may require external dependencies too, as evidenced by the
+various configuration options offered to this end by the Read The Docs platform
+settings (e.g. `build.apt_packages
+<https://docs.readthedocs.com/platform/stable/config-file/v2.html#build-apt-packages>`__
+or `conda.environment
+<https://docs.readthedocs.com/platform/stable/config-file/v2.html#conda-environment>`__
+in their `Configuration file reference
+<https://docs.readthedocs.com/platform/stable/config-file/v2.html>`__)
+or `Netlify's dependencies configuration
+<https://docs.netlify.com/build/configure-builds/manage-dependencies/#python>`__.
+This also applies to other platform deployments like web applications or dashboards
+(e.g. FastAPI Cloud or Streamlit Community Cloud).
+
+Software bill of materials (SBOM) generation tools may also be able to use this
+information, e.g. for flagging that external dependencies listed in
+``pyproject.toml`` but not contained in wheel metadata are likely vendored
+within the wheel. :pep:`770`, which standardizes how SBOMs are included in
+wheels, contains an instructive section on how that PEP differs from this one.
 
 At the moment, information on external dependencies is only captured in
 installation documentation of individual packages. It is hard to maintain for
@@ -132,9 +146,10 @@ Cross compilation
 Cross compilation is not yet (as of December 2026) well-supported by stdlib
 modules and ``pyproject.toml`` metadata. It is however important when
 translating external dependencies to those of other packaging systems (with
-tools like ``pyp2spec``). Introducing support for cross compilation immediately
-in this PEP is much easier than extending ``[external]`` in the future, hence
-the authors choose to include this now.
+tools like ``pyp2spec``), and for the support of additional platforms
+(e.g. Pyiodide, ARM, Android, or iOS). Introducing support for cross
+compilation immediately in this PEP is much easier than extending
+``[external]`` in the future, hence the authors choose to include this now.
 
 Terminology
 '''''''''''
