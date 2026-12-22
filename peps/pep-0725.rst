@@ -147,7 +147,7 @@ Cross compilation is not yet (as of December 2026) well-supported by stdlib
 modules and ``pyproject.toml`` metadata. It is however important when
 translating external dependencies to those of other packaging systems (with
 tools like ``pyp2spec``), and for the support of additional platforms
-(e.g. Pyiodide, ARM, Android, or iOS). Introducing support for cross
+(e.g. Pyodide, ARM, Android, or iOS). Introducing support for cross
 compilation immediately in this PEP is much easier than extending
 ``[external]`` in the future, hence the authors choose to include this now.
 
@@ -490,7 +490,7 @@ An external dependency specifier is made of three fields:
 
   - The string ``"*"``, to be interpreted as "any version"
   - A regular `version specifier`_ (PEP 440 semantics), with the restriction
-    that only the following operators MUST be allowed: ``>=``, ``>``, ``<``,
+    that only the following operators are allowed: ``>=``, ``>``, ``<``,
     ``<=``, and ``==``. The ``,`` (AND) separator may be used. Version
     literals without a preceding operator (e.g. ``2.0``) MUST NOT be used
     (use ``==2.0`` instead). Version globs (``X.Y.*``) MUST NOT be used.
@@ -530,7 +530,7 @@ The string format MUST be formatted like this:
 - If the version field is not ``"*"`` it goes next after a
   single space separator.
 - If the environment marker field is non empty, add it after a
-  a semicolon plus a single space separator.
+  semicolon plus a single space separator.
 
 Using square brackets to denote optional fields and angle brackets for
 variables::
@@ -613,25 +613,54 @@ Governance and guiding principles
 The Python Packaging Council will nominate a delegated maintenance team seeded
 with the PEP authors, and reserves the right to intervene in case there are
 major disagreements among the central registry maintainers. The registry MUST
-be hosted in infrastructure controlled by the council.
+be hosted in infrastructure controlled by the council (e.g. the ``pypa`` Github
+organization).
 
 The resulting team will be granted permission to operate the registry, including:
 
-- Adding, modifying or removing entries in the registry
-- Triaging community contributions
-- Deciding which entries are considered canonical
-- Distributing the output documents to the Python community
-- Adding co-maintainers to the team as they see fit
+- Adding, modifying or removing entries in the registry.
+- Triaging community contributions.
+- Deciding which entries are considered canonical, possibly
+  consulting upstream projects if there is no obvious choice.
+- Distributing the output documents to the Python community.
+- Adding co-maintainers to the team as they see fit.
 
-For concrete packages without a canonical package manager to refer to, either
-``pkg:generic/dep-name`` can be used, or a direct reference to the VCS system
-that the package is maintained in (e.g.,
-``pkg:github/user-or-org-name/dep-name``). Which of these is more appropriate
-is situation-dependent. This PEP recommends using ``pkg:generic`` when the
-package name is unambiguous and well-known (e.g., ``pkg:generic/git`` or
-``pkg:generic/openblas``), and using the VCS as the type otherwise. Which name
-is chosen as canonical for common packages is recorded in the central
-registry (see `Central registry`_).
+The maintainers team should also document the principles that guide
+the operation of the registry. The PEP authors recommend these initial
+directions:
+
+- Stability is taken seriously. Backwards incompatible changes should
+  be avoided whenever possible.
+- Addition of entries should be motivated by real-world needs of packages hosted
+  on PyPI, and not in pursue of status or recognition.
+- Prefer ecosystem agnostic PURL types instead of specific ones.
+  The idea is to identify *upstream* sources, not concrete *downstream*
+  redistribution.
+- If the project publishes primarily to a language namespace registry
+  (Crates.io, npmjs, CRAN), prefer that type to a VCS type or
+  ``generic``. This is to avoid issues derived from renames or transfers.
+- Balance ergonomics with specifity. Some upstream projects are popular enough
+  to have an obvious, unambiguous name that can be used under ``generic``.
+  Others may need more concrete ones like ``github`` or ``git``.
+- Avoid superfluous qualifiers unless really necessary to distinguish projects
+  from each other.
+
+Some examples::
+
+  pkg:generic/git  # unambiguous, concise, preferred
+  pkg:git/git.kernel.org/git
+  pkg:github/git/git
+
+  pkg:generic/zlib  # unambiguous, concise, preferred
+  pkg:github/madler/zlib
+
+  pkg:cargo/uv  # unambiguous Crates.io package, preferred
+  pkg:generic/uv  # ambiguous: uv CLI or libuv library?
+  pkg:github/astral-sh/uv
+
+Ultimately, this may need to be decided on a case by case basis, with
+that preference stated through ``alias_of`` fields that point to the
+canonical (hence preferred) entry.
 
 Changes in Core Metadata
 ------------------------
