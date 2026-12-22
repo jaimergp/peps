@@ -1234,6 +1234,18 @@ The ``external`` table does not interact with ``project.dynamic``.
 This key serves to provide values dynamically *within* the ``project`` table.
 The ``external`` table is a separate top-level field, so there is no overlap.
 
+Alternative dependencies
+------------------------
+
+This PEP relies on PURL identifiers to specify external dependencies. The main
+reason is to have an ecosystem-agnostic identifier that doesn't need to concern
+itself with naming differences across Linux distributions, package managers or
+operating systems. Providing a key that spells out these differences (e.g.
+``preferred-alternatives``) goes against that intent and is out of scope for this
+PEP. If anything, such alternatives may be encoded as aliases in the registry, but
+the registry maintainers should weigh the cost-benefit ratio of those additional
+entries.
+
 Open Issues
 ===========
 
