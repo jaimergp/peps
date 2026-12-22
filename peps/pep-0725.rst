@@ -97,8 +97,8 @@ defining the ``[external]`` tables.
 This PEP also proposes a central registry of canonical PURLs (see `Central
 registry`_) to help users choose suitable identifiers for their external
 dependencies. This PEP does not try to specify how this metadata should be
-*used* or mapped to target ecosystems. Those aspects are covered by :pep:`804`,
-which is currently deferred.
+*used* or mapped to target ecosystems. Curious readers may refer to :pep:`804`
+(currently deferred) to explore an attempt at tackling that issue.
 
 Rationale
 =========
@@ -1032,7 +1032,7 @@ there are parts that do have a reference implementation:
    `external-metadata-registry`_.
 
 There are multiple possible consumers and use cases of this metadata, once
-that metadata gets added to Python packages. Tested metadata for all of the
+it gets added to Python packages. Tested metadata for all of the
 top 150 most-downloaded packages from PyPI with published platform-specific
 wheels can be found in `rgommers/external-deps-build`_. This metadata has
 been validated by using it to build wheels from sdists patched with that
@@ -1047,6 +1047,9 @@ Other examples include:
   production already: their ``pyproject.toml``
   `includes <https://github.com/sagemath/sage/blob/6a8ccf05caaac271b2da4cbd3f5403535e0292e6/pyproject.toml#L122>`__
   a well-populated ``[external]`` table.
+
+Note that some of these examples leaned on the prototype mappings provided
+by `external-metadata-mappings`_, which are not part of this PEP.
 
 Example
 -------
@@ -1128,8 +1131,7 @@ those, and if it's not present on the system then install the PyPI package for
 it. The authors believe that specific support for this scenario is not
 necessary (or at least, too complex to justify such support); a dependency
 provider for external dependencies can treat PyPI as one possible source for
-obtaining the package. An example mapping for this use case is proposed in
-:pep:`804`.
+obtaining the package.
 
 Using library and header names as external dependencies
 -------------------------------------------------------
@@ -1168,10 +1170,8 @@ and relying on specific build systems for the name resolution is in general not
 a good idea.
 
 The authors prefer static identifiers that can be mapped explicitly via well
-known metadata (e.g., as proposed in :pep:`804`).
-
-Ecosystems that do implement these indirections can use them to support the
-infrastructure designed to generate the mappings proposed in :pep:`804`.
+known metadata. Ecosystems that do implement these indirections can use them
+to support the infrastructure designed to generate such mappings.
 
 Adding a ``host-requires`` key under ``[build-system]``
 -------------------------------------------------------
@@ -1285,6 +1285,7 @@ CC0-1.0-Universal license, whichever is more permissive.
 .. _delvewheel: https://github.com/adang1345/delvewheel
 .. _rgommers/external-deps-build: https://github.com/rgommers/external-deps-build
 .. _pyproject-external: https://github.com/jaimergp/pyproject-external
+.. _external-metadata-mappings: https://github.com/jaimergp/external-metadata-mappings
 .. _external-metadata-registry: https://github.com/jaimergp/external-metadata-registry
 .. _LAPACK: https://github.com/Reference-LAPACK/lapack
 .. _setuptools-ext: https://pypi.org/project/setuptools-ext/
