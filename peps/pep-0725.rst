@@ -620,9 +620,8 @@ Governance and guiding principles
 
 The Python Packaging Council will nominate a delegated maintenance team seeded
 with the PEP authors, and reserves the right to intervene in case there are
-major disagreements among the central registry maintainers. The registry MUST
-be hosted in infrastructure controlled by the council (e.g. the ``pypa`` GitHub
-organization).
+major disagreements among the central registry maintainers. The registry will
+be hosted in a council-designated location.
 
 The resulting team will be granted permission to operate the registry, including:
 
