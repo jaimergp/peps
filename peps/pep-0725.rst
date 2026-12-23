@@ -1,8 +1,10 @@
 PEP: 725
 Title: Specifying external dependencies in pyproject.toml
 Author: Pradyun Gedam <pradyunsg@gmail.com>,
+        Ralf Gommers <ralf.gommers@gmail.com>,
+        Michał Górny <mgorny@quansight.com>,
         Jaime Rodríguez-Guerra <jaime.rogue@gmail.com>,
-        Ralf Gommers <ralf.gommers@gmail.com>
+        Michael Sarahan <msarahan@gmail.com>
 Discussions-To: https://discuss.python.org/t/103890
 Status: Draft
 Type: Standards Track
@@ -10,6 +12,7 @@ Topic: Packaging
 Created: 17-Aug-2023
 Post-History: `18-Aug-2023 <https://discuss.python.org/t/31888>`__,
               `22-Sep-2025 <https://discuss.python.org/t/103890>`__,
+              `09-Dec-2026 <https://discuss.python.org/t/103890/106>`__
 
 
 Abstract
@@ -27,7 +30,7 @@ are for specifying three types of *required* dependencies:
 2. ``host-requires``, build dependencies needed for the host machine but also needed at build time.
 3. ``dependencies``, needed at runtime on the host machine but not needed at build time.
 
-These three keys also have their *optional* ``external`` counterparts (``optional-build-requires``,
+These three keys also have their *optional*  counterparts (``optional-build-requires``,
 ``optional-host-requires``, ``optional-dependencies``), which have the same role that
 ``project.optional-dependencies`` plays for ``project.dependencies``. Finally,
 ``dependency-groups`` offers the same functionality as :pep:`735` but for external
@@ -37,13 +40,17 @@ Cross compilation is taken into account by distinguishing between build and host
 Optional build-time and runtime dependencies are supported too, in a manner analogous
 to how that is supported in the ``[project]`` table.
 
+External dependencies are identified by `PURL`_ (Package URL) strings, used as the keys
+of TOML tables whose values hold the version constraints and environment markers (if any).
+This PEP also defines a central registry of canonical identifiers to help authors populate
+these tables.
 
 Motivation
 ==========
 
 Python packages may have dependencies on build tools, libraries, command-line
-tools, or other software that is not present on PyPI. Currently there is no way
-to express those dependencies in standardized metadata
+tools, or other software that is not present on PyPI_. Currently there is no way
+to express those dependencies in standardized metadata [#pkgconfig-specification]_,
 [#singular-vision-native-deps]_, [#pypacking-native-deps]_. Key motivators for
 this PEP are to:
 
@@ -68,30 +75,44 @@ and more reliable. In addition, the authors envision other types of tools
 making use of this information, e.g., dependency analysis tools like Repology_,
 Dependabot_ and libraries.io_.
 
-Software bill of materials (SBOM) generation tools may also be able to use this
-information, e.g. for flagging that external dependencies listed in
-``pyproject.toml`` but not contained in wheel metadata are likely vendored
-within the wheel. :pep:`770`, which standardizes how SBOMs are included in
-wheels, contains an instructive section on how that PEP differs from this one.
-
 Packages with external dependencies are typically hard to build from source,
 and error messages from build failures tend to be hard to decipher for end
 users. Missing external dependencies on the end user's system are the most
 likely cause of build failures. If installers can show the required external
 dependencies as part of their error message, this may save users a lot of time.
 
+It doesn't have to be about packaging and distributing software only; the documentation
+for some Python projects may require external dependencies too, as evidenced by the
+various configuration options offered to this end by the Read The Docs platform
+settings (e.g. `build.apt_packages
+<https://docs.readthedocs.com/platform/stable/config-file/v2.html#build-apt-packages>`__
+or `conda.environment
+<https://docs.readthedocs.com/platform/stable/config-file/v2.html#conda-environment>`__
+in their `Configuration file reference
+<https://docs.readthedocs.com/platform/stable/config-file/v2.html>`__)
+or `Netlify's dependencies configuration
+<https://docs.netlify.com/build/configure-builds/manage-dependencies/#python>`__.
+This also applies to other platform deployments like web applications or dashboards
+(e.g. FastAPI Cloud or Streamlit Community Cloud).
+
+Software bill of materials (SBOM) generation tools may also be able to use this
+information, e.g. for flagging that external dependencies listed in
+``pyproject.toml`` but not contained in wheel metadata are likely vendored
+within the wheel. :pep:`770`, which standardizes how SBOMs are included in
+wheels, contains an instructive section on how that PEP differs from this one.
+
 At the moment, information on external dependencies is only captured in
 installation documentation of individual packages. It is hard to maintain for
 package authors and tends to go out of date. It's also hard for users and
 distro packagers to find it. Having a canonical place to record this dependency
-information will improve this situation.
+information will improve this situation, and this is what we want to achieve by
+defining the ``[external]`` tables.
 
-This PEP is not trying to specify how the external dependencies should be used,
-nor a mechanism to implement a name mapping from names of individual packages
-that are canonical for Python projects published on PyPI to those of other
-packaging ecosystems. Canonical names and a name mapping mechanism are addressed
-in :pep:`804`.
-
+This PEP also proposes a central registry of canonical PURLs (see `Central
+registry`_) to help users choose suitable identifiers for their external
+dependencies. This PEP does not try to specify how this metadata should be
+*used* or mapped to target ecosystems. Curious readers may refer to :pep:`804`
+(currently deferred) to explore an attempt at tackling that issue.
 
 Rationale
 =========
@@ -107,7 +128,7 @@ Multiple types of external dependencies can be distinguished:
   `CRAN <https://cran.r-project.org/>`__, JavaScript packages on the
   `npm registry <https://www.npmjs.com/>`__.
 - Concrete packages that can be identified by name but do not have a clear
-  canonical location. This is typically the case for libraries and tools
+  upstream location. This is typically the case for libraries and tools
   written in C, C++, Fortran, CUDA and other low-level languages. E.g.,
   Boost, OpenSSL, Protobuf, Intel MKL, GCC.
 - "Virtual" packages, which are names for concepts, types of tools or
@@ -122,12 +143,13 @@ details of their implementation vary.
 Cross compilation
 -----------------
 
-Cross compilation is not yet (as of September 2025) well-supported by stdlib
+Cross compilation is not yet (as of December 2026) well-supported by stdlib
 modules and ``pyproject.toml`` metadata. It is however important when
 translating external dependencies to those of other packaging systems (with
-tools like ``pyp2spec``). Introducing support for cross compilation immediately
-in this PEP is much easier than extending ``[external]`` in the future, hence
-the authors choose to include this now.
+tools like ``pyp2spec``), and for the support of additional platforms
+(e.g. Pyodide, ARM, Android, or iOS). Introducing support for cross
+compilation immediately in this PEP is much easier than extending
+``[external]`` in the future, hence the authors choose to include this now.
 
 Terminology
 '''''''''''
@@ -156,12 +178,14 @@ so care must be taken when comparing build/host dependencies in
 Note that "target machine" or "target dependency" are not used in this PEP. That
 is typically only relevant for cross-compiling a compiler or other such advanced
 scenarios [#gcc-cross-terminology]_, [#meson-cross]_ -- this is out of scope for
-this PEP.
+this PEP. Borrowing that term to denote *host dependencies* would add confusion
+by challenging an already established terminology system.
 
 Finally, note that while "dependency" is the term most widely used for packages
 needed at build time, the existing key in ``pyproject.toml`` for PyPI
-build-time dependencies is ``build-requires``. Hence this PEP uses the keys
-``build-requires`` and ``host-requires`` under ``[external]`` for consistency.
+build-time dependencies is ``[build-system].requires``. Hence this PEP uses
+the keys ``build-requires`` and ``host-requires`` under ``[external]`` for
+consistency.
 
 Build and host dependencies
 '''''''''''''''''''''''''''
@@ -179,7 +203,8 @@ dependency on the ``libgfortran`` runtime library. The rationale for not
 explicitly listing such runtime dependencies is two-fold: (1) it may depend on
 compiler/linker flags or details of the build environment whether the
 dependency is present, and (2) these runtime dependencies can be detected and
-handled automatically by tools like ``auditwheel``.
+handled automatically in post-build processes like ``auditwheel``'s bundling
+or ``run_exports`` metadata in conda packages.
 
 Host dependencies are typically not run during the build process, but only used
 for linking against. This is not a rule though -- it may be possible or
@@ -188,14 +213,14 @@ like crossenv_. When host dependencies imply a runtime dependency, that runtime
 dependency also does not have to be declared, just like for build dependencies.
 
 When host dependencies are declared and a tool which is executing an action
-unrelated to cross-compiling, it may decide to merge the ``host-requires`` list
+unrelated to cross-compiling, it may decide to merge the ``host-requires`` table
 into ``build-requires`` - whether this is useful is context-dependent.
 
 Specifying external dependencies
 --------------------------------
 
-Concrete package specification
-''''''''''''''''''''''''''''''
+Identifying packages
+''''''''''''''''''''
 
 A "Package URL" or `PURL`_ is a widely used URL string for identifying packages
 that is meant to be portable across packaging ecosystems. Its design is::
@@ -205,81 +230,43 @@ that is meant to be portable across packaging ecosystems. Its design is::
 The ``scheme`` component is a fixed string, ``pkg``, and of the other
 components only ``type`` and ``name`` are required.
 
-Since external dependencies are likely to be typed by hand, we propose a PURL
-derivative that, in the name of ergonomics and user-friendliness, introduces a
-number of changes (further discussed below):
+This PEP uses PURLs without their ``version`` component to identify external
+dependencies. Version constraints and environment markers are specified separately
+(see `External dependency tables`_) for readability and ergonomics.
 
-- Support for virtual packages via a new ``virtual`` type.
-- Allow version ranges (and not just literals) in the ``version`` field.
+As an example, the PURL for the ``requests`` package on PyPI_ is::
 
-In this derivative, we replace the ``pkg`` scheme with ``dep``. Hence,
-we will refer to them as DepURLs.
+    pkg:pypi/requests
 
-As an example, a DepURL for the ``requests`` package on PyPI would be::
-
-    dep:pypi/requests
-    # equivalent to pkg:pypi/requests
-
-Adopting PURL-compatible strings to specify external dependencies in
+Adopting PURLs to specify external dependencies in
 ``pyproject.toml`` solves a number of problems at once, and there are already
-implementations of the specification in Python and multiple other languages. PURL is
-also already supported by dependency-related tooling like SPDX (see
+implementations of the specification in Python and multiple other languages. It can be
+seen in package registries like Crates.io and Packagist.org. PURL is
+also already supported by dependency-related tooling like SPDX_ (see
 `External Repository Identifiers in the SPDX 2.3 spec <https://spdx.github.io/spdx-spec/v2.3/external-repository-identifiers/#f35-purl>`__),
 the `Open Source Vulnerability format <https://ossf.github.io/osv-schema/#affectedpackage-field>`__,
 and the `Sonatype OSS Index <https://ossindex.sonatype.org/doc/coordinates>`__;
 not having to wait years before support in such tooling arrives is valuable.
-DepURLs are very easily transformed into PURLs, with the exception of
-``dep:virtual`` which doesn't have an equivalent in `PURL`_.
 
-For concrete packages without a canonical package manager to refer to, either
-``dep:generic/dep-name`` can be used, or a direct reference to the VCS system
-that the package is maintained in (e.g.,
-``dep:github/user-or-org-name/dep-name``). Which of these is more appropriate
-is situation-dependent. This PEP recommends using ``dep:generic`` when the
-package name is unambiguous and well-known (e.g., ``dep:generic/git`` or
-``dep:generic/openblas``), and using the VCS as the type otherwise. Which name
-is chosen as canonical for any given package, as well as the process to make
-and record such choices, is the topic of :pep:`804`.
-
-Virtual package specification
-''''''''''''''''''''''''''''''
-
-PURL does not offer support for virtual or virtual dependency specification yet.
-A `proposal to add a virtual type <https://github.com/package-url/purl-spec/pull/450>`__
-is being discussed for revision 1.1.
-
-In the meantime, we propose adding a new *type* to our ``dep:`` derivative, the ``virtual``
-type, which can take two *namespaces* (extensible through the process given in
-:pep:`804`):
-
-- ``interface``: for components such as BLAS or MPI.
-- ``compiler``: for compiled languages like C or Rust.
-
-The *name* should be the most common name for the interface or language, lowercased.
-Some examples include::
-
-  dep:virtual/compiler/c
-  dep:virtual/compiler/cxx
-  dep:virtual/compiler/rust
-  dep:virtual/interface/blas
-  dep:virtual/interface/lapack
-
-Since there are a limited number of such dependencies, it seems like it will be
-understandable and map well to Linux distros with virtual packages and to the
-likes of conda and Spack.
+Last but not least, PURL is gaining support for new types that are very fitting
+for the identification of upstream projects. In addition to VCS types like ``github``
+or ``git``, or fallback types like ``generic``, the virtual_ type was recently
+approved to express the notion of "any project implementing compiler support for this
+language or this library interface". The proposed software-id_ type may help
+with projects with no known language registry or upstream repository.
 
 Versioning
 ''''''''''
 
-PURLs support fixed versions via the ``@`` component of the URL. For example,
-``numpy===2.0`` can be expressed as ``pkg:pypi/numpy@2.0``.
+The PURL specification has support for fixed versions via the ``@`` component
+of the URL. For example, ``numpy v2.0`` can be expressed as ``pkg:pypi/numpy@2.0``.
 
-Support in PURL for version expressions and ranges beyond a fixed version is
-available via ``vers`` URIs (`see specification <vers>`__)::
+Support in the PURL specification for version expressions and ranges beyond a
+fixed version is available via ``vers`` URIs (`see specification <vers_>`__)::
 
   vers:type/version-constraint|version-constraint|...
 
-Users are supposed to couple a ``pkg:`` URL with a ``vers:`` URL. For example,
+Under this spec, users must couple a ``pkg:`` URL with a ``vers:`` URL. For example,
 to express ``numpy>=2.0``, the PURL equivalent would be ``pkg:pypi/numpy`` plus
 ``vers:pypi/>=2.0``. This can be done with:
 
@@ -287,38 +274,60 @@ to express ``numpy>=2.0``, the PURL equivalent would be ``pkg:pypi/numpy`` plus
 - A `percent-encoded <https://github.com/package-url/purl-spec/blob/main/PURL-SPECIFICATION.rst#character-encoding>`__
   URL qualifier: ``pkg:pypi/numpy?vers=vers:pypi%2F%3E%3D2.0``.
 
-Since none of these options are very ergonomic, we chose instead for DepURLs
-to accept version range specifiers too with semantics that are a subset of
-:pep:`440` semantics. The allowed operators are those that are widely available
-across package managers (e.g., ``==``, ``>`` and ``>=`` are common, while
-``~=`` isn't).
+Since none of these options are very ergonomic, this PEP explicitly rejects the
+PURL ``version`` component. Instead, the version constraints are given in the value
+of each entry, and accept the ``"*"`` string (any version) or a subset of :pep:`440`
+version range specifiers. The allowed operators are those that are widely
+available across package managers (e.g., ``==``, ``>`` and ``>=`` are common,
+while ``~=`` isn't; ``!=`` is not always supported). See :ref:`external-dependency-spec`
+for full details.
 
 Some examples:
 
-- ``dep:pypi/numpy@2.0``: ``numpy`` pinned at exactly version 2.0.
-- ``dep:pypi/numpy@>=2.0``: ``numpy`` with version greater or equal than 2.0.
-- ``dep:virtual/interface/lapack@>=3.7.1``: any package implementing the
-  LAPACK interface for version greater or equal than ``3.7.1``.
-
-The versioning scheme for particular virtual packages, in case that isn't
-unambiguously defined by an upstream project or standard, will be defined in
-the Central Registry (see :pep:`804`).
+- ``"pkg:generic/zlib" = "*"``: any version of ``zlib``.
+- ``"pkg:pypi/numpy" = ">=2.0"``: ``numpy`` with version greater or equal than 2.0.
+- ``"pkg:virtual/interface/lapack" = ">=3.7.1,<4"``: any package implementing the
+  LAPACK_ interface for version greater or equal than ``3.7.1`` and less than ``4``.
 
 Environment markers
 '''''''''''''''''''
 
 Regular environment markers (as originally defined in :pep:`508`) may
-be used behind DepURLs. PURL qualifiers, which use ``?`` followed by a package
-type-specific dependency specifier component, should not be used for the
-purposes for which environment markers suffice. The reason for this is
+be attached to each external dependency. PURL qualifiers, which use ``?``
+followed by a package type-specific dependency specifier component, must not
+be used for the purposes for which environment markers suffice. The reason for this is
 pragmatic: environment markers are already used for other metadata in
 ``pyproject.toml``, hence any tooling that is used with ``pyproject.toml`` is
 likely to already have a robust implementation to parse it. And we do not
 expect to need the extra possibilities that PURL qualifiers provide (e.g., to
 specify a Conan or conda channel, or a RubyGems platform).
 
-We name the combination of a DepURL and environment markers as "external
-dependency specifiers", analogously to the existing `dependency specifiers`_.
+For example, instead of trying to do this::
+
+  "pkg:generic/name?os=linux" = ">=2"
+
+Do this::
+
+  "pkg:generic/name" = { version = ">=2", marker = "sys_platform == 'linux'" }
+
+We name the combination of a PURL, version constraints and environment markers
+"external dependency specifiers", analogously to the existing `dependency specifiers`_.
+
+External dependency tables
+''''''''''''''''''''''''''
+
+External dependency specifiers are written as TOML tables, in the style of the
+dependency tables used by Cargo, uv sources, Poetry or Pixi. Each key is a PURL,
+mapping to its version constraints, or an inline table with ``version`` and
+``marker`` keys, or an array of such inline tables::
+
+    [external.host-requires]
+    "pkg:generic/libffi" = ">=3"
+    "pkg:generic/zlib" = { version = "*", marker = "sys_platform == 'linux'" }
+    "pkg:generic/xz" = [
+      { version = "==1.0", marker = "sys_platform == 'linux'" },
+      { version = "==2.0", marker = "sys_platform != 'linux'" }
+    ]
 
 Canonical names of dependencies and ``-dev(el)`` split packages
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -332,11 +341,10 @@ sometimes split into multiple separate packages to keep install sizes
 manageable. More often than not, such package splits are not defined or
 recognized by the maintainers of a package, and it's therefore ambiguous what
 any split would mean. Hence, such splits should not be reflected in the
-``[external]`` table. It is not possible to specify this in a reasonable way
-that works across distros, hence only the canonical name should be used in
-``[external]``.
+``[external]`` table. Since it is not possible to specify this in a reasonable way
+that works across distros, only the upstream name should be used in ``[external]``.
 
-The intended meaning of using a DepURL is "the full package with the name
+The intended meaning of using a PURL is "the full package with the name
 specified". I.e., including all installable artifacts that are part of the
 package. It will depend on the context in which the metadata is used whether a
 package split is relevant. For example, if ``libffi`` is a host
@@ -345,9 +353,9 @@ then if a distro has split off the headers for ``libffi`` into a
 ``libffi-devel`` package then the tool has to install both ``libffi`` and
 ``libffi-devel``.
 
-For defining what canonical package names are and how package splits are
-handled in practice when tools attempt to use ``[external]`` for installation
-purposes, we refer to :pep:`804`.
+Canonical package names are defined by the central registry (see `Central
+registry`_). How package splits are handled in practice when tools attempt to use
+``[external]`` for installation purposes is out of scope for this PEP.
 
 Python development headers
 ''''''''''''''''''''''''''
@@ -356,11 +364,13 @@ Python headers and other build support files may also be split. This is the
 same situation as in the section above (because Python is simply a regular
 package in distros). *However*, a ``python-dev|devel`` dependency is special because
 in ``pyproject.toml`` Python itself is an implicit rather than an explicit
-dependency. Hence a choice needs to be made here - add ``python-dev`` implicitly,
+dependency. Hence a choice needs to be made here: add ``python-dev|devel`` implicitly,
 or make each package author add it explicitly under ``[external]``. For
 consistency between Python dependencies and external dependencies, we choose to
 add it implicitly. Python development headers must be assumed to be necessary
-when an ``[external]`` table contains one or more compiler packages.
+when an ``[external].build-requires`` table contains one or more compiler packages.
+Listing it explicitly is allowed, especially when non default versions or markers
+are needed.
 
 New Core Metadata fields
 ------------------------
@@ -370,7 +380,7 @@ Two new Core Metadata fields are proposed:
 - ``Requires-External-Dep``. An external requirement. Mimics the transition
   from ``Requires`` to ``Requires-Dist``. We chose the ``-Dep`` suffix to
   emphasize that the value is not a regular Python specifier (distribution),
-  but an external dependency specifier containing a DepURL.
+  but an external dependency specifier containing a PURL.
 - ``Provides-External-Extra``. An *extra* group that carries external dependencies
   (as found in ``Requires-External-Dep``) only.
 
@@ -392,7 +402,7 @@ The reasons being:
     do not offer ways to specify it or require a plugin (e.g. `poetry-external-dependencies`_).
     ``maturin`` does seem to support it since 0.7.0 (see `PyO3/maturin@5b0e4808`_),
     but it's not directly documented. Other backends like ``scikit-build-core`` or
-    ``meson-python`` returned no results for ``External-Requires``.
+    ``meson-python`` returned no results for ``Requires-External``.
   - The field is not included in the `PyPI JSON API responses`_.
 
 Effect of vendoring shared libraries on wheel metadata
@@ -426,17 +436,17 @@ This PEP has chosen to include the :pep:`735` key ``dependency-groups`` under
 the ``[external]`` table too. This decision is motivated by the need of having
 similar functionality for external metadata. The top-level table cannot be used
 for external dependencies because it's expected to have PEP 508 strings (and tables
-for group includes), while we have chosen to rely on ``dep:`` URLs for the external
-dependencies. Conflating both would raise significant backwards compatibility
-issues with existing usage.
+for group includes), while external dependencies are tables keyed by PURLs.
+Conflating both would raise significant backwards compatibility issues with
+existing usage.
 
-Strictly speaking, the ``dependency-groups`` schema allows us to define external
-dependencies in per-group sub-tables::
+Strictly speaking, the ``dependency-groups`` schema could be extended to define
+external dependencies in per-group sub-tables::
 
   [dependency-groups]
   dev = [
     "pytest",
-    { external = ["dep:cargo/ripgrep"] },
+    { external = { "pkg:cargo/ripgrep" = "*" } },
   ]
 
 However, this has the same problem: we are mixing different types of dependency
@@ -447,7 +457,7 @@ in different top-level tables, hence why we still prefer to have
 Optional dependencies versus dependency groups
 ''''''''''''''''''''''''''''''''''''''''''''''
 
-The rationale for having ``external.dependency-groups`` is identical for the
+The rationale for having ``external.dependency-groups`` is identical to the
 rationale given in :pep:`735` for introducing ``[dependency-groups]``. The
 intended usage and semantics of inclusion/exclusion into Core Metadata
 is thus identical to ``[dependency-groups]``.
@@ -455,44 +465,209 @@ is thus identical to ``[dependency-groups]``.
 ``external.optional-dependencies`` will show up in Core Metadata.
 ``external.dependency-groups`` will not.
 
+Canonical identifiers
+---------------------
+
+Many packages can be referred to with more than one PURL (e.g.,
+``pkg:generic/arrow`` and ``pkg:github/apache/arrow``). This is central to the
+design behind the PURL specification. By collecting the most common PURLs to
+identify popular libraries and adding a mechanism to express a one-way "alias
+of" relationship, we can label some of them as "canonical": the parent nodes of
+the alias subgraphs. A central registry of canonical identifiers makes it
+possible to validate ``[external]`` tables (e.g. lint unknown entries, suggest
+typo fixes, or propose to replace aliases), and gives hypothetical downstream
+tools a stable set of identifiers to map to their own package names.
+
 Specification
 =============
 
 If metadata is improperly specified then tools MUST raise an error to notify
 the user about their mistake.
 
-DepURL
-------
-
-A DepURL implements a scheme for identifying packages that is meant to be
-portable across packaging ecosystems. Its design is::
-
-    dep:type/namespace/name@version?qualifiers#subpath
-
-``dep:`` is a fixed string, and always present. ``type`` and ``name`` are
-required, other components are optional.  All components apply for both PURL
-and virtual ``type``'s, and have these requirements:
-
-- ``type`` (required): MUST be either a `PURL`_ ``type``, or ``virtual``.
-- ``namespace`` (optional): MUST be a `PURL`_ ``namespace``, or a namespace in
-  the DepURL central registry (see :pep:`804`).
-- ``name`` (required): MUST be a name that parses as a valid `PURL`_ ``name``.
-  Tools MAY warn or error if a name is not present in the DepURL central
-  registry (see :pep:`804`).
-- ``version`` (optional): MUST be a regular `version specifier`_ (PEP 440
-  semantics) as a single version or version range, with the restriction that
-  only the following operators may be used: ``>=``, ``>``, ``<``, ``<=``,
-  ``==``, ``,``.
-- ``qualifiers`` (optional): MUST parse as a valid `PURL`_ ``qualifier``.
-- ``subpath`` (optional): MUST parse as a valid `PURL`_ ``subpath``.
+.. _external-dependency-spec:
 
 External dependency specifiers
 ------------------------------
 
-External dependency specifiers MUST contain a DepURL, and MAY contain
-environment markers with the same syntax as used in regular `dependency
-specifiers`_ (as originally specified in :pep:`508`).
+An external dependency specifier is made of three fields:
 
+- Required: A valid `PURL`_ identifier, normalized as required by the
+  `PURL specification <PURL_>`_. It MUST NOT include a version component
+  or a ``vers`` qualifier. Version information is provided separately.
+- Optional version constraints, which MUST be one of:
+
+  - The string ``"*"``, to be interpreted as "any version"
+  - A regular `version specifier`_ (PEP 440 semantics), with the restriction
+    that only the following operators are allowed: ``>=``, ``>``, ``<``,
+    ``<=``, and ``==``. The ``,`` (AND) separator may be used. Version
+    literals without a preceding operator (e.g. ``2.0``) MUST NOT be used
+    (use ``==2.0`` instead). Version globs (``X.Y.*``) MUST NOT be used.
+
+- Optional environment marker strings, with the same syntax as used in regular
+  `dependency specifiers`_ (as originally specified in :pep:`508`). Empty
+  values MAY be used to mean the same as unset.
+
+In ``pyproject.toml``, these three fields build entries in a table. The key
+MUST be the identifier, and the value MUST be one of:
+
+- A non-empty string with the version constraints. ``"*"`` means any version.
+- An non-empty inline table that allows the optional keys ``version`` (the version
+  constraints, ``"*"`` by default) and ``marker`` (the environment markers;
+  ``""`` by default). No other keys are allowed.
+- An non-empty array of such inline tables, to give different version constraints
+  sets depending on the environment markers.
+
+For example, ``"pkg:generic/libffi" = ">=3"`` is equivalent to
+``"pkg:generic/libffi" = { version = ">=3" }``. If different
+constraints are needed on each platform, then the array form applies:
+
+.. code:: toml
+
+    "pkg:generic/libffi" = [
+      { version = ">=3", marker = "sys_platform == 'win32'" },
+      { version = ">=4", marker = "sys_platform != 'win32'" },
+    ]
+
+In Core Metadata, an external dependency specifier MUST be written as a string.
+For entries set to an array of inline tables, each inline table results in its own
+string.
+
+The string format MUST be formatted like this:
+
+- The normalized PURL identifier goes first.
+- If the version field is not ``"*"`` it goes next after a
+  single space separator.
+- If the environment marker field is non empty, add it after a
+  semicolon plus a single space separator.
+
+Using square brackets to denote optional fields and angle brackets for
+variables::
+
+  <normalized purl>[ <version>][; <marker>]
+
+For example::
+
+  pkg:generic/libffi
+  pkg:generic/libffi >=3
+  pkg:generic/libffi; sys_platform == 'win32'
+  pkg:generic/libffi >=3; sys_platform == 'win32'
+
+Central registry
+----------------
+
+The central registry defines which identifiers are recognized as canonical,
+plus known aliases. An initial draft implementation is available at
+`external-metadata-registry`_. Its final location MUST be chosen by the
+Packaging Council.
+
+All involved tools MUST check that the provided identifiers are well formed.
+Additionally, some tools MAY check whether the identifiers in use are recognized
+as canonical. More specifically:
+
+- Build frontends and installers SHOULD NOT do any validation of identifiers
+  being canonical by default.
+- Build backends, uploaders like ``twine``, and linters MAY warn when an
+  identifier is a known alias, or report an error with an opt-out mechanism.
+  They MAY suggest a canonical replacement.
+- Tools MUST NOT report an error solely because an identifier is not recognized
+  by the registry.
+- Index servers SHOULD NOT reject artifacts solely because an identifier is not
+  recognized as canonical by the central registry.
+
+The registry is a JSON document named ``registry.json``, validated by
+`this JSON schema
+<https://raw.githubusercontent.com/jaimergp/external-metadata-registry/main/data/v2/registry.schema.json>`__,
+with these top-level keys:
+
+- ``$schema``: optional. A string pointing to the URL of the schema.
+- ``schema_version``: optional. A ``MAJOR.MINOR`` string, defaults to ``"2.0"``.
+- ``definitions``: required. A mapping of strings to ``definition`` objects.
+
+The keys of ``definitions`` MUST be valid PURLs without a version component.
+They MUST be in normalized form as specified in the PURL_ standard.
+
+Each ``definition`` is defined as:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 20 30 50
+
+    * - Field
+      - Type
+      - Description
+    * - ``description``
+      - ``string``
+      - Free-form field to add some details about the package. Allows Markdown.
+    * - ``alias_of``
+      - ``string``
+      - A canonical PURL in the registry that this entry is equivalent to.
+        Canonical PURLs are those without an ``alias_of`` value. ``pkg:virtual/``
+        entries MUST only be aliases of other ``pkg:virtual/`` entries. Non
+        virtual entries MUST only be aliases of canonical, non-virtual entries.
+    * - ``provides``
+      - ``list[string]``
+      - ``pkg:virtual/`` entries of the registry that this entry implements.
+        This field MUST NOT be present in ``pkg:virtual/`` definitions, nor in
+        aliases, which inherit it from the canonical entry they refer to.
+    * - ``urls``
+      - ``list[string]``
+      - Hyperlinks to web locations that provide more information about the definition.
+
+All fields are optional.
+
+Governance and guiding principles
+'''''''''''''''''''''''''''''''''
+
+The Python Packaging Council will nominate a delegated maintenance team seeded
+with the PEP authors, and reserves the right to intervene in case there are
+major disagreements among the central registry maintainers. The registry will
+be hosted in a council-designated location.
+
+The resulting team will be granted permission to operate the registry, including:
+
+- Adding, modifying or removing entries in the registry.
+- Triaging community contributions.
+- Deciding which entries are considered canonical, possibly
+  consulting upstream projects if there is no obvious choice.
+- Distributing the output documents to the Python community.
+- Adding co-maintainers to the team as they see fit.
+
+The maintainers team should also document the principles that guide
+the operation of the registry. The PEP authors recommend these initial
+directions:
+
+- Stability is taken seriously. Backwards incompatible changes should
+  be avoided whenever possible.
+- Addition of entries should be motivated by real-world needs of packages hosted
+  on PyPI, and not in pursuit of status or recognition.
+- Prefer distribution-agnostic PURL types instead of specific ones.
+  The idea is to identify *upstream* sources, not concrete *downstream*
+  redistribution.
+- If the project publishes primarily to a language namespace registry
+  (Crates.io, npmjs, CRAN), prefer that type to a VCS type or
+  ``generic``. This is to avoid issues derived from renames or transfers.
+- Balance ergonomics with specificity. Some upstream projects are popular enough
+  to have an obvious, unambiguous name that can be used under ``generic``.
+  Others may need more concrete ones like ``github`` or ``git``.
+- Avoid superfluous qualifiers unless really necessary to distinguish projects
+  from each other.
+
+Some examples::
+
+  pkg:generic/git  # unambiguous, concise, preferred
+  pkg:git/git.kernel.org/git
+  pkg:github/git/git
+
+  pkg:generic/zlib  # unambiguous, concise, preferred
+  pkg:github/madler/zlib
+
+  pkg:cargo/fd-find  # crates.io package, preferred
+  pkg:generic/fd  # ambiguous: "fd" names several unrelated tools
+  pkg:github/sharkdp/fd
+
+Ultimately, this may need to be decided on a case by case basis, with
+that preference stated through ``alias_of`` fields that point to the
+canonical (hence preferred) entry.
 
 Changes in Core Metadata
 ------------------------
@@ -500,7 +675,7 @@ Changes in Core Metadata
 Deprecations
 ''''''''''''
 
-The ``External-Requires`` Core Metadata field will be marked as *obsolete* and its
+The ``Requires-External`` Core Metadata field will be marked as *obsolete* and its
 usage will be discouraged.
 
 Additions
@@ -517,7 +692,7 @@ Version bump
 ''''''''''''
 
 Given that the proposed changes are purely additive, the Core Metadata
-version will be bumped to 2.6.
+version will be bumped to 2.8 (or the next minor version).
 
 This will only impact PyPI and tools that want to support external runtime dependencies,
 and require no changes otherwise.
@@ -526,7 +701,8 @@ and require no changes otherwise.
 Changes in ``pyproject.toml``
 -----------------------------
 
-Note that ``pyproject.toml`` content is in the same format as in :pep:`621`.
+Note that ``pyproject.toml`` content follows the conventions introduced
+in :pep:`621`.
 
 Table name
 ''''''''''
@@ -540,74 +716,75 @@ to be present on the system already.
 ``build-requires``/``optional-build-requires``
 ''''''''''''''''''''''''''''''''''''''''''''''
 
-- Format: Array of external dependency specifiers (``build-requires``) and a
-  table with values of arrays of external dependency specifiers
-  (``optional-build-requires``)
+- Format: ``build-requires`` is a table of external dependency specifiers.
+  ``optional-build-requires`` is a table of tables of external dependency specifiers.
 - `Core metadata`_: N/A
 
 The (optional) external build requirements needed to build the project.
 
-For ``build-requires``, it is a key whose value is an array of strings. Each
-string represents a build requirement of the project and MUST be formatted as
-a valid external dependency specifier.
+For ``build-requires``, it is a table of external dependency specifiers. Each
+entry represents a build requirement of the project.
 
 For ``optional-build-requires``, it is a table where each key specifies an
-extra set of build requirements and whose value is an array of strings. The
-strings of the arrays MUST be valid external dependency specifiers.
+extra set of build requirements and whose value is a table of external dependency
+specifiers.
 
 ``host-requires``/``optional-host-requires``
 ''''''''''''''''''''''''''''''''''''''''''''
 
-- Format: Array of external dependency specifiers (``host-requires``) and a
-  table with values of arrays of external dependency specifiers
-  (``optional-host-requires``) -
-  `Core metadata`_: N/A
+- Format: ``host-requires`` is a table of external dependency specifiers.
+  ``optional-host-requires`` is a table of tables of external dependency specifiers.
+- `Core metadata`_: N/A
 
 The (optional) external host requirements needed to build the project.
 
-For ``host-requires``, it is a key whose value is an array of strings. Each
-string represents a host requirement of the project and MUST be formatted as
-a valid external dependency specifier.
+For ``host-requires``, it is a table of external dependency specifiers. Each
+entry represents a host requirement of the project.
 
 For ``optional-host-requires``, it is a table where each key specifies an
-extra set of host requirements and whose value is an array of strings. The
-strings of the arrays MUST be valid external dependency specifiers.
+extra set of host requirements and whose value is a table of external dependency
+specifiers.
 
 ``dependencies``/``optional-dependencies``
 ''''''''''''''''''''''''''''''''''''''''''
 
-- Format: Array of external dependency specifiers (``dependencies``) and a
-  table with values of arrays of external dependency specifiers
-  (``optional-dependencies``)
+- Format: ``dependencies`` is a table of external dependency specifiers.
+  ``optional-dependencies`` is a table of tables of external dependency specifiers.
 - `Core metadata`_: ``Requires-External-Dep``, ``Provides-External-Extra``
 
 The (optional) runtime dependencies of the project.
 
-For ``dependencies``, it is a key whose value is an array of strings. Each
-string represents a dependency of the project and MUST be formatted as a valid
-external dependency specifier. Each string must be added to `Core Metadata`_ as
-a ``Requires-External-Dep`` field.
+For ``dependencies``, it is a table of external dependency specifiers. Each
+entry represents a dependency of the project, and must be added to `Core
+Metadata`_ as a ``Requires-External-Dep`` field (one per inline table, if the
+value is an array).
 
 For ``optional-dependencies``, it is a table where each key specifies an *extra*
-and whose value is an array of strings. The strings of the arrays MUST be valid
-external dependency specifiers. For each ``optional-dependencies`` group:
+and whose value is a table of external dependency specifiers. For each
+``optional-dependencies`` group:
 
 - The name of the group MUST be added to `Core Metadata`_ as a
   ``Provides-External-Extra`` field.
 - The external dependency specifiers in that group MUST be added to `Core
-  Metadata`_ as a ``Requires-External-Dep`` field, with the corresponding ``;
-  extra == 'name'`` environment marker.
+  Metadata`_ as a ``Requires-External-Dep`` field (one per inline table, if the
+  value is an array), with the corresponding ``extra == '<name>'`` environment marker.
+  If a specifier already has a marker, the two conditions MUST be combined so
+  that both must be true.
 
 ``dependency-groups``
 '''''''''''''''''''''
 
 - Format: A table where each key is the name of the group, and the values are
-  arrays of external dependency specifiers, tables, or a mix of both.
+  tables of external dependency specifiers keyed by PURLs. These tables MAY
+  also contain an ``include-group`` key, whose value is the name of another
+  group, or an array of names.
 - `Core metadata`_: N/A
 
-PEP 735 -style dependency groups, but using external dependency specifiers
-instead of PEP 508 strings. Every other detail (e.g. group inclusion, name
-normalization) follows the official `dependency groups specification`_.
+PEP 735 -style dependency groups, but using subtables of external dependency
+specifiers instead of arrays of PEP 508 strings. Group inclusion happens
+within ``external.dependency-groups`` only. Every other detail (e.g.
+resolution algorithm, name normalization) follows the official
+`dependency groups specification`_.
 
 Examples
 --------
@@ -623,16 +800,14 @@ cryptography 39.0
 
 .. code:: toml
 
-    [external]
-    build-requires = [
-      "dep:virtual/compiler/c",
-      "dep:virtual/compiler/rust",
-      "dep:generic/pkg-config",
-    ]
-    host-requires = [
-      "dep:generic/openssl",
-      "dep:generic/libffi",
-    ]
+    [external.build-requires]
+    "pkg:virtual/compiler/c" = "*"
+    "pkg:virtual/compiler/rust" = "*"
+    "pkg:generic/pkg-config" = "*"
+
+    [external.host-requires]
+    "pkg:generic/openssl" = "*"
+    "pkg:generic/libffi" = "*"
 
 ``PKG-INFO`` / ``METADATA`` content: N/A.
 
@@ -643,18 +818,16 @@ SciPy 1.10
 
 .. code:: toml
 
-    [external]
-    build-requires = [
-      "dep:virtual/compiler/c",
-      "dep:virtual/compiler/cpp",
-      "dep:virtual/compiler/fortran",
-      "dep:generic/ninja",
-      "dep:generic/pkg-config",
-    ]
-    host-requires = [
-      "dep:virtual/interface/blas",
-      "dep:virtual/interface/lapack@>=3.7.1",
-    ]
+    [external.build-requires]
+    "pkg:virtual/compiler/c" = "*"
+    "pkg:virtual/compiler/cpp" = "*"
+    "pkg:virtual/compiler/fortran" = "*"
+    "pkg:generic/ninja" = "*"
+    "pkg:generic/pkg-config" = "*"
+
+    [external.host-requires]
+    "pkg:virtual/interface/blas" = "*"
+    "pkg:virtual/interface/lapack" = ">=3.7.1"
 
 ``PKG-INFO`` / ``METADATA`` content: N/A.
 
@@ -665,27 +838,24 @@ Pillow 10.1.0
 
 .. code:: toml
 
-    [external]
-    build-requires = [
-      "dep:virtual/compiler/c",
-    ]
-    host-requires = [
-      "dep:generic/libjpeg",
-      "dep:generic/zlib",
-    ]
+    [external.build-requires]
+    "pkg:virtual/compiler/c" = "*"
+    "pkg:generic/pkg-config" = "*"
 
-    [external.optional-host-requires]
-    extra = [
-      "dep:generic/lcms2",
-      "dep:generic/freetype",
-      "dep:generic/libimagequant",
-      "dep:generic/libraqm",
-      "dep:generic/libtiff",
-      "dep:generic/libxcb",
-      "dep:generic/libwebp",
-      "dep:generic/openjpeg@>=2.0",
-      "dep:generic/tk",
-    ]
+    [external.host-requires]
+    "pkg:generic/libjpeg" = "*"
+    "pkg:generic/zlib" = "*"
+
+    [external.optional-host-requires.more-formats]
+    "pkg:generic/lcms2" = "*"
+    "pkg:generic/freetype" = "*"
+    "pkg:generic/libimagequant" = "*"
+    "pkg:generic/libraqm" = "*"
+    "pkg:generic/libtiff" = "*"
+    "pkg:generic/libxcb" = "*"
+    "pkg:generic/libwebp" = "*"
+    "pkg:generic/openjpeg" = ">=2.0"
+    "pkg:generic/tk" = "*"
 
 ``PKG-INFO`` / ``METADATA`` content: N/A.
 
@@ -699,24 +869,17 @@ NAVis 1.4.0
     [project.optional-dependencies]
     r = ["rpy2"]
 
-    [external]
-    build-requires = [
-      "dep:generic/XCB; platform_system=='Linux'",
-    ]
-
-    [external.optional-dependencies]
-    nat = [
-      "dep:cran/nat",
-      "dep:cran/nat.nblast",
-    ]
+    [external.optional-dependencies.nat]
+    "pkg:cran/nat" = "*"
+    "pkg:cran/nat.nblast" = "*"
 
 ``PKG-INFO`` / ``METADATA`` content:
 
 .. code::
 
   Provides-External-Extra: nat
-  Requires-External-Dep: dep:cran/nat; extra == 'nat'
-  Requires-External-Dep: dep:cran/nat.nblast; extra == 'nat'
+  Requires-External-Dep: pkg:cran/nat; extra == 'nat'
+  Requires-External-Dep: pkg:cran/nat.nblast; extra == 'nat'
 
 Spyder 6.0
 ''''''''''
@@ -725,20 +888,18 @@ Spyder 6.0
 
 .. code:: toml
 
-    [external]
-    dependencies = [
-      "dep:cargo/ripgrep",
-      "dep:cargo/tree-sitter-cli",
-      "dep:golang/github.com/junegunn/fzf",
-    ]
+    [external.dependencies]
+    "pkg:cargo/ripgrep" = "*"
+    "pkg:cargo/tree-sitter-cli" = "*"
+    "pkg:golang/github.com/junegunn/fzf" = "*"
 
 ``PKG-INFO`` / ``METADATA`` content:
 
 .. code::
 
-  Requires-External-Dep: dep:cargo/ripgrep
-  Requires-External-Dep: dep:cargo/tree-sitter-cli
-  Requires-External-Dep: dep:golang/github.com/junegunn/fzf
+  Requires-External-Dep: pkg:cargo/ripgrep
+  Requires-External-Dep: pkg:cargo/tree-sitter-cli
+  Requires-External-Dep: pkg:golang/github.com/junegunn/fzf
 
 jupyterlab-git 0.41.0
 '''''''''''''''''''''
@@ -747,21 +908,17 @@ jupyterlab-git 0.41.0
 
 .. code:: toml
 
-    [external]
-    dependencies = [
-      "dep:generic/git",
-    ]
+    [external.dependencies]
+    "pkg:generic/git" = "*"
 
-    [external.optional-build-requires]
-    dev = [
-      "dep:generic/nodejs",
-    ]
+    [external.dependency-groups.dev]
+    "pkg:generic/nodejs" = "*"
 
 ``PKG-INFO`` / ``METADATA`` content:
 
 .. code::
 
-  Requires-External-Dep: dep:generic/git
+  Requires-External-Dep: pkg:generic/git
 
 PyEnchant 3.2.2
 '''''''''''''''
@@ -770,23 +927,21 @@ PyEnchant 3.2.2
 
 .. code:: toml
 
-    [external]
-    dependencies = [
-      # libenchant is needed on all platforms but vendored into wheels
-      # distributed on PyPI for Windows. Hence choose to encode that in
-      # the metadata. Note: there is no completely unambiguous way to do
-      # this; another choice is to leave out the environment marker in the
-      # source distribution and either live with the unnecessary ``METADATA``
-      # entry in the distributed Windows wheels, or to apply a patch to this
-      # metadata when building those wheels.
-      "dep:github/AbiWord/enchant; platform_system!='Windows'",
-    ]
+    [external.dependencies]
+    # libenchant is needed on all platforms but vendored into wheels
+    # distributed on PyPI for Windows. Use a marker to express that in
+    # the metadata. Note: there is no completely unambiguous way to do
+    # this; another choice is to leave out the environment marker in the
+    # source distribution and either live with the unnecessary ``METADATA``
+    # entry in the distributed Windows wheels, or to apply a patch to this
+    # metadata when building those wheels.
+    "pkg:github/abiword/enchant" = { marker = "platform_system!='Windows'" }
 
 ``PKG-INFO`` / ``METADATA`` content:
 
 .. code::
 
-  Requires-External-Dep: dep:github/AbiWord/enchant; platform_system!="Windows"
+  Requires-External-Dep: pkg:github/abiword/enchant; platform_system!='Windows'
 
 With dependency groups
 ''''''''''''''''''''''
@@ -795,13 +950,68 @@ With dependency groups
 
 .. code:: toml
 
-    [external.dependency-groups]
-    dev = [
-      "dep:generic/catch2",
-      "dep:generic/valgrind",
-    ]
+    [external.dependency-groups.test]
+    "pkg:generic/catch2" = "*"
+
+    [external.dependency-groups.dev]
+    "pkg:generic/valgrind" = "*"
+    include-group = "test"
 
 ``PKG-INFO`` / ``METADATA`` content: N/A.
+
+A synthetic example for completeness
+''''''''''''''''''''''''''''''''''''
+
+``pyproject.toml`` content:
+
+.. code:: toml
+
+    [external.build-requires]
+    "pkg:virtual/compiler/c" = "*"
+
+    [external.host-requires]
+    "pkg:generic/zlib" = "*"
+
+    [external.optional-host-requires.jpeg]
+    "pkg:generic/openjpeg" = ">=2.0"
+
+    [external.dependencies]
+    "pkg:generic/git" = "*"
+    "pkg:generic/libffi" = { version = ">=3", marker = "sys_platform == 'linux'" }
+
+    [external.optional-dependencies.gh]
+    "pkg:generic/gh" = [
+      { marker = "platform_system == 'Windows'"},
+      { version = ">=2", marker = "platform_system != 'Windows'"}
+    ]
+
+    [external.optional-dependencies.image]
+    "pkg:generic/libpng" = ">=1.6"
+    "pkg:github/example-org/libfoo" = { marker = "sys_platform == 'linux' or sys_platform == 'darwin'" }
+
+    [external.dependency-groups.test]
+    "pkg:generic/valgrind" = { marker = "sys_platform == 'linux'" }
+
+
+``PKG-INFO`` / ``METADATA`` content:
+
+.. code::
+
+  Requires-External-Dep: pkg:generic/git
+  Requires-External-Dep: pkg:generic/libffi >=3; sys_platform == 'linux'
+  Provides-External-Extra: gh
+  Requires-External-Dep: pkg:generic/gh; platform_system=='Windows' and extra=='gh'
+  Requires-External-Dep: pkg:generic/gh >=2; platform_system!='Windows' and extra=='gh'
+  Provides-External-Extra: image
+  Requires-External-Dep: pkg:generic/libpng >=1.6; extra == 'image'
+  Requires-External-Dep: pkg:github/example-org/libfoo; (sys_platform == 'linux' or sys_platform == 'darwin') and extra == 'image'
+
+The two entries for ``gh`` demonstrate how an array produces separate metadata
+fields. The ``libfoo`` marker is grouped before combining it with the extra
+marker, so selecting the extra is required on both Linux and macOS. Without
+the parentheses, ``and`` would bind more tightly than ``or``: the dependency
+would then apply on Linux even when the ``image`` extra was not selected.
+Build and host requirements and dependency groups do not appear in Core Metadata.
 
 Backwards Compatibility
 =======================
@@ -811,8 +1021,8 @@ optional metadata. In the absence of such metadata, nothing changes for package
 authors or packaging tooling.
 
 The only change introduced in this PEP that has impact on existing projects is the
-deprecation of the ``External-Requires`` Core Metadata field. We estimate the impact
-of this deprecation to be negligible, given the its low penetration in the ecosystem
+deprecation of the ``Requires-External`` Core Metadata field. We estimate the impact
+of this deprecation to be negligible, given its low penetration in the ecosystem
 (see Rationale).
 
 The field will still be recognized by existing tools such as `setuptools-ext`_
@@ -845,11 +1055,20 @@ primarily the `Python Packaging User Guide`_. In addition, we expect that any
 build backend that adds support for external dependencies metadata will include
 information about that in its documentation, as will tools like ``auditwheel``.
 
+The cross-compilation terminology (build, host, runtime dependencies) may be
+taught by following `GCC's documentation on the topic
+<https://gcc.gnu.org/onlinedocs/gccint/Configure-Terms.html>`__, with an emphasis
+on how host and target typically mean the same in non-cross-compiled scenarios.
+
+External dependency metadata specifies which tools and libraries a project
+requires, but not how its build system discovers or selects them. Distributions
+may need to supply build configuration options or use alternative implementations
+of a dependency. Such packaging-specific choices are outside the scope of this PEP.
 
 Reference Implementation
 ========================
 
-This PEP contains a metadata specification, rather that a code feature - hence
+This PEP contains a metadata specification, rather than a code feature - hence
 there will not be code implementing the metadata spec as a whole. However,
 there are parts that do have a reference implementation:
 
@@ -859,14 +1078,29 @@ there are parts that do have a reference implementation:
 2. The PURL specification, as a key part of this spec, has a Python package
    with a reference implementation for constructing and parsing PURLs:
    `packageurl-python`_. This package is wrapped in `pyproject-external`_
-   to provide DepURL-specific validation and handling.
+   to validate and handle ``[external]`` tables.
+3. The central registry and its JSON schema are maintained in
+   `external-metadata-registry`_.
 
 There are multiple possible consumers and use cases of this metadata, once
-that metadata gets added to Python packages. Tested metadata for all of the
+it gets added to Python packages. Tested metadata for all of the
 top 150 most-downloaded packages from PyPI with published platform-specific
 wheels can be found in `rgommers/external-deps-build`_. This metadata has
 been validated by using it to build wheels from sdists patched with that
-metadata in clean Docker containers.
+metadata in clean Docker containers (for Linux), and fresh VMs (for Windows).
+
+Other examples include:
+
+- `pep725-nix`_ can generate nixpkgs derivations for PEP 725 metadata.
+- `Grayskull`_ can use these tables to generate conda recipes from Python packages
+  `since 2024 <https://github.com/conda/grayskull/pull/518>`__.
+- SageMath (a mathematical software distribution) uses external metadata in
+  production already: their ``pyproject.toml``
+  `includes <https://github.com/sagemath/sage/blob/6a8ccf05caaac271b2da4cbd3f5403535e0292e6/pyproject.toml#L122>`__
+  a well-populated ``[external]`` table.
+
+Note that some of these examples leaned on the prototype mappings provided
+by `external-metadata-mappings`_, which are not part of this PEP.
 
 Example
 -------
@@ -875,16 +1109,14 @@ Given a ``pyproject.toml`` with this ``[external]`` table:
 
 .. code-block:: toml
 
-  [external]
-  build-requires = [
-    "dep:virtual/compiler/c",
-    "dep:virtual/compiler/rust",
-    "dep:generic/pkg-config",
-  ]
-  host-requires = [
-    "dep:generic/openssl",
-    "dep:generic/libffi",
-  ]
+  [external.build-requires]
+  "pkg:virtual/compiler/c" = "*"
+  "pkg:virtual/compiler/rust" = "*"
+  "pkg:generic/pkg-config" = "*"
+
+  [external.host-requires]
+  "pkg:generic/openssl" = ">=3"
+  "pkg:generic/libffi" = "*"
 
 You can use ``pyproject_external.External`` to parse it and manipulate it:
 
@@ -892,43 +1124,54 @@ You can use ``pyproject_external.External`` to parse it and manipulate it:
 
   >>> from pyproject_external import External
   >>> external = External.from_pyproject_path("./pyproject.toml")
-  >>> external.validate()
   >>> external.to_dict()
-  {'external': {'build_requires': ['dep:virtual/compiler/c', 'dep:virtual/compiler/rust', 'dep:generic/pkg-config'], 'host_requires': ['dep:generic/openssl', 'dep:generic/libffi']}}
+  {'external': {'build-requires': {'pkg:virtual/compiler/c': '*', 'pkg:virtual/compiler/rust': '*', 'pkg:generic/pkg-config': '*'}, 'host-requires': {'pkg:generic/openssl': '>=3', 'pkg:generic/libffi': '*'}}}
   >>> external.build_requires
-  [DepURL(type='virtual', namespace='compiler', name='c', version=None, qualifiers={}, subpath=None), DepURL(type='virtual', namespace='compiler', name='rust', version=None, qualifiers={}, subpath=None), DepURL(type='generic', namespace=None, name='pkg-config', version=None, qualifiers={}, subpath=None)]
-  >>> external.build_requires[0]
-  DepURL(type='virtual', namespace='compiler', name='c', version=None, qualifiers={}, subpath=None)
+  [ExternalDependency(id='pkg:virtual/compiler/c', version='', marker=None), ExternalDependency(id='pkg:virtual/compiler/rust', version='', marker=None), ExternalDependency(id='pkg:generic/pkg-config', version='', marker=None)]
+  # version='' in the Python layer denotes "*" in TOML
+  >>> external.host_requires[0]
+  ExternalDependency(id='pkg:generic/openssl', version='>=3', marker=None)
 
 Note the proposed ``[external]`` table was well-formed. With invalid contents such as:
 
 .. code-block:: toml
 
-  [external]
-  build-requires = [
-    "dep:this-is-missing-the-type",
-    "pkg:not-a-dep-url"
-  ]
+  [external.build-requires]
+  "pkg:generic/libffi@3.4" = "*"
 
-You would fail the validation:
+You would fail the validation at construction:
 
 .. code-block:: python
 
   >>> external = External.from_pyproject_data(
     {
       "external": {
-        "build_requires": [
-          "dep:this-is-missing-the-type",
-          "pkg:not-a-dep-url"
-        ]
+        "build-requires": {
+          "pkg:generic/libffi@3.4": "*"
+        }
       }
     }
   )
-  ValueError: purl is missing the required type component: 'dep:this-is-missing-the-type'.
+  InvalidExternalEntryError: [external.build-requires] 'pkg:generic/libffi@3.4' must not include a version. Pass the version constraints as the value instead (e.g. "pkg:generic/name" = ">=1.0").
 
 
 Rejected Ideas
 ==============
+
+Arrays of DepURL strings
+------------------------
+
+Previous drafts of this PEP specified external dependencies as arrays of strings,
+in the spirit of :pep:`621`. Each string was a "DepURL": a PURL derivative with a
+``dep:`` scheme instead of ``pkg:``, a ``virtual`` type (back then not part of PURL),
+version ranges in the ``version`` component, and environment markers appended (e.g.,
+``"dep:generic/libffi@>=3; sys_platform == 'win32'"``).
+
+The string-only syntax in :pep:`621` was mainly chosen to ease migrations from
+``requirements.txt`` files. External dependencies have no such constraint, and
+idiomatic TOML tables were preferred after discussion with the Python Packaging
+Council: they are clearer, self-documenting, avoid a PURL derivative, and make
+the keys valid PURLs.
 
 Specific syntax for external dependencies which are also packaged on PyPI
 -------------------------------------------------------------------------
@@ -939,8 +1182,7 @@ those, and if it's not present on the system then install the PyPI package for
 it. The authors believe that specific support for this scenario is not
 necessary (or at least, too complex to justify such support); a dependency
 provider for external dependencies can treat PyPI as one possible source for
-obtaining the package. An example mapping for this use case is proposed in
-:pep:`804`.
+obtaining the package.
 
 Using library and header names as external dependencies
 -------------------------------------------------------
@@ -960,7 +1202,7 @@ accepted by upstream package authors. Since the need for explicit control
 (e.g., installing headers when a package is used as a runtime rather than a
 build-time dependency) is quite niche and we don't want to add design
 complexity without enough clear use cases, we have chosen to rely solely on the
-``build``, ``host`` and ``run`` category split, with tools being in charge of
+build-, host- and run-time category split, with tools being in charge of
 which category applies to each case in a context-dependent way.
 
 If this proves to be insufficient, a future PEP could use the URL qualifier
@@ -979,10 +1221,9 @@ and relying on specific build systems for the name resolution is in general not
 a good idea.
 
 The authors prefer static identifiers that can be mapped explicitly via well
-known metadata (e.g., as proposed in :pep:`804`).
-
-Ecosystems that do implement these indirections can use them to support the
-infrastructure designed to generate the mappings proposed in :pep:`804`.
+known metadata. Ecosystems that do implement these indirections can use them
+in their own tooling when translating ``[external]`` identifiers to package
+names.
 
 Adding a ``host-requires`` key under ``[build-system]``
 -------------------------------------------------------
@@ -1010,8 +1251,24 @@ version 2.4. Essentially: ``name [(version)][; environment marker]`` (with
 square brackets denoting optional fields). It is not defined what valid strings
 for ``name`` are; the example in the specification uses both "C" as a language
 name, and "libpng" as a package name. Tightening up the semantics would be
-backwards incompatible, and leaving it as is seems unsatisfactory. DepURLs
-would need to be decomposed to fit in this syntax.
+backwards incompatible, and leaving it as is seems unsatisfactory. It may also
+break existing (yet undocumented) usage in the wild.
+
+Providing a mapping mechanism
+-----------------------------
+
+The central registry was originally part of :pep:`804`, together with a
+federated name mapping mechanism. This would allow target ecosystems to
+generate the necessary instructions to install the packages that provide such
+external dependencies. The federated aspect comes from delegating the
+maintenance of these mappings to the target ecosystems.
+
+However, the mapping machinery is complex and requires the
+collaboration of multiple moving parts to be successful as a whole: a well
+populated source of inputs (the registry), and an up-to-date set of outputs
+(each of the mapping documents maintained by the target communities). Since
+the registry is a prerequisite for success and is useful on its own, we decided
+to bring it into this PEP so it can be populated by the community needs.
 
 Allowing use of ecosystem-specific version comparison semantics
 ---------------------------------------------------------------
@@ -1021,10 +1278,26 @@ semantics for version comparisons don't quite work. For example, ``1.2.3a`` may
 indicate a release subsequent to ``1.2.3`` rather than an alpha version. To
 handle such cases correctly, it would be necessary to allow arbitrary
 versioning schemes. The authors of this PEP consider the added value of
-allowing that is not justified by the additional complexity. If desired, a
-package author can use either a code comment or the ``qualifier`` field of a
-DepURL (see the Versioning section under Rationale) to capture this level of
-detail.
+allowing that is not justified by the additional complexity.
+
+Interaction with ``project.dynamic`` field
+------------------------------------------
+
+The ``external`` table does not interact with ``project.dynamic``.
+This key serves to provide values dynamically *within* the ``project`` table.
+The ``external`` table is a separate top-level field, so there is no overlap.
+
+Alternative dependencies
+------------------------
+
+This PEP relies on PURL identifiers to specify external dependencies. The main
+reason is to have an ecosystem-agnostic identifier that doesn't need to concern
+itself with naming differences across Linux distributions, package managers or
+operating systems. Providing a key that spells out these differences (e.g.
+``preferred-alternatives``) goes against that intent and is out of scope for this
+PEP. If anything, such alternatives may be encoded as aliases in the registry, but
+the registry maintainers should weigh the cost-benefit ratio of those additional
+entries.
 
 Open Issues
 ===========
@@ -1035,7 +1308,7 @@ None at this time.
 References
 ==========
 
-* The "``pkgconfig`` specification as an alternative to ``ctypes.util.find_library``" thread (2023, Discourse):
+.. [#pkgconfig-specification] The "``pkgconfig`` specification as an alternative to ``ctypes.util.find_library``" thread (2023, Discourse):
    https://discuss.python.org/t/pkgconfig-specification-as-an-alternative-to-ctypes-util-find-library/31379
 
 .. [#singular-vision-native-deps] The "define native requirements metadata"
@@ -1064,16 +1337,13 @@ CC0-1.0-Universal license, whichever is more permissive.
 
 .. _PyPI: https://pypi.org
 .. _Core Metadata: https://packaging.python.org/specifications/core-metadata/
-.. _setuptools: https://setuptools.readthedocs.io/
-.. _setuptools metadata: https://setuptools.readthedocs.io/en/latest/setuptools.html#metadata
 .. _SPDX: https://spdx.dev/
-.. _PURL: https://github.com/package-url/purl-spec/
-.. _version specifier: https://packaging.python.org/en/latest/specifications/version-specifiers/
+.. _PURL: https://packageurl.org/docs/purl/introduction
+.. _version specifier: https://packaging.python.org/en/latest/specifications/version-specifiers/#id5
 .. _dependency specifiers: https://packaging.python.org/en/latest/specifications/dependency-specifiers/
 .. _dependency groups specification: https://packaging.python.org/en/latest/specifications/dependency-groups/
 .. _packageurl-python: https://pypi.org/project/packageurl-python/
-.. _vers: https://github.com/package-url/purl-spec/blob/version-range-spec/VERSION-RANGE-SPEC.rst
-.. _vers implementation for PURL: https://github.com/package-url/purl-spec/pull/139
+.. _vers: https://www.packageurl.org/docs/vers/introduction
 .. _pyp2spec: https://github.com/befeleme/pyp2spec
 .. _Grayskull: https://github.com/conda/grayskull
 .. _dh_python: https://www.debian.org/doc/packaging-manuals/python-policy/index.html#dh-python
@@ -1085,10 +1355,11 @@ CC0-1.0-Universal license, whichever is more permissive.
 .. _auditwheel: https://github.com/pypa/auditwheel
 .. _delocate: https://github.com/matthew-brett/delocate
 .. _delvewheel: https://github.com/adang1345/delvewheel
-.. _verspurl: https://github.com/package-url/purl-spec/issues/386
 .. _rgommers/external-deps-build: https://github.com/rgommers/external-deps-build
 .. _pyproject-external: https://github.com/jaimergp/pyproject-external
-.. _Reference LAPACK: https://github.com/Reference-LAPACK/lapack
+.. _external-metadata-mappings: https://github.com/jaimergp/external-metadata-mappings
+.. _external-metadata-registry: https://github.com/jaimergp/external-metadata-registry
+.. _LAPACK: https://github.com/Reference-LAPACK/lapack
 .. _setuptools-ext: https://pypi.org/project/setuptools-ext/
 .. _PyPI JSON API responses: https://docs.pypi.org/api/json/
 .. _pypa/hatch#1712: https://github.com/pypa/hatch/issues/1712
@@ -1097,3 +1368,6 @@ CC0-1.0-Universal license, whichever is more permissive.
 .. _poetry-external-dependencies: https://pypi.org/project/poetry-external-dependencies/
 .. _PyO3/maturin@5b0e4808: https://github.com/PyO3/maturin/commit/5b0e4808bb8852fe796cd2848932a35fbb14de8b
 .. _elfdeps: https://github.com/python-wheel-build/elfdeps/
+.. _virtual: https://packageurl.org/docs/purl-spec/types/definitions/virtual-definition
+.. _pep725-nix: https://github.com/arunoruto/pep725-nix
+.. _software-id: https://github.com/package-url/purl-spec/blob/27f691f83b2130bfb6cc3af52c1ca5cca8b485f3/docs/decisions/001-add-software-id-PURL-type.md
