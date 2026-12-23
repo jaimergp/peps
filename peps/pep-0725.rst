@@ -1263,11 +1263,12 @@ generate the necessary instructions to install the packages that provide such
 external dependencies. The federated aspect comes from delegating the
 maintenance of these mappings to the target ecosystems.
 
-However, the mapping machinery is a complex schema that requires the
-collaboration of multiple moving parts to be successful as a whole. To be
-useful, it needs a well populated source. That's why we decided to integrate
-the registry in this PEP: it is useful on its own and will accelerate its
-adoption.
+However, the mapping machinery is complex and requires the
+collaboration of multiple moving parts to be successful as a whole: a well
+populated source of inputs (the registry), and an up-to-date set of outputs
+(each of the mapping documents maintained by the target communities). Since
+the registry is a prerequisite for success and is useful on its own, we decided
+to bring it into this PEP so it can be populated by the community needs.
 
 Allowing use of ecosystem-specific version comparison semantics
 ---------------------------------------------------------------
