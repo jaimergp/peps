@@ -18,9 +18,9 @@ Post-History: `18-Aug-2023 <https://discuss.python.org/t/31888>`__,
 Abstract
 ========
 
-This PEP specifies how to write a project's external, or non-PyPI, build and
-runtime dependencies in a ``pyproject.toml`` file for packaging-related tools
-to consume.
+This PEP specifies how projects can declare their external, or non-PyPI, build
+and runtime dependencies in a ``pyproject.toml`` file for packaging-related
+tools to consume.
 
 This PEP proposes to add an ``[external]`` table to ``pyproject.toml`` with
 seven keys: three for *required* dependencies and four for *optional* ones.
@@ -161,11 +161,11 @@ This PEP uses the following terminology, borrowed from the GCC documentation
 - *host machine*: the machine on which the produced artifact will be installed
   and run.
 - *build dependency*: package required only during the build process. It must
-  be available at build time and is built for the *build* machine's OS and
+  be available at build time and is built for the *build machine*'s OS and
   architecture. Typical examples include compilers, code generators, and
   build tools.
 - *host dependency*: package needed during the build and often also at runtime.
-  It must be available during the build and is built for the *host* machine's OS
+  It must be available during the build and is built for the *host machine*'s OS
   and architecture. These are usually libraries the project links against.
 - *runtime dependency*: package required only when the package is used after
   installation. It is not required at build time but must be available on
@@ -283,7 +283,7 @@ to express ``numpy>=2.0``, the PURL equivalent would be ``pkg:pypi/numpy`` plus
 
 Since neither option is very ergonomic, this PEP explicitly rejects the
 PURL ``version`` component. Instead, the version constraints are given in the value
-of each entry, and accept the ``"*"`` string (any version) or a subset of :pep:`440`
+of each table entry, and accept the ``"*"`` string (any version) or a subset of :pep:`440`
 version range specifiers. The allowed operators are those that are widely
 available across package managers (e.g., ``==``, ``>`` and ``>=`` are common,
 while ``~=`` isn't; ``!=`` is not always supported). See :ref:`external-dependency-spec`
@@ -324,9 +324,14 @@ External dependency tables
 ''''''''''''''''''''''''''
 
 External dependency specifiers are written as TOML tables, in the style of the
-dependency tables used by Cargo, uv sources, Poetry or Pixi. Each key is a PURL,
-mapping to its version constraints, or an inline table with ``version`` and
-``marker`` keys, or an array of such inline tables::
+dependency tables used by `Cargo
+<https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html>`__,
+`uv sources
+<https://docs.astral.sh/uv/concepts/projects/dependencies/#dependency-sources>`__,
+`Poetry <https://python-poetry.org/docs/dependency-specification/>`__ or `Pixi
+<https://pixi.prefix.dev/latest/reference/pixi_manifest/#the-dependencies-tables>`__.
+Each key is a PURL, mapping to its version constraints, or an inline table with
+``version`` and ``marker`` keys, or an array of such inline tables::
 
     [external.host-requires]
     "pkg:generic/libffi" = ">=3"
@@ -626,8 +631,8 @@ Each ``definition`` is defined as:
 
 All fields are optional, but each definition SHOULD set at least one of them.
 
-Governance and guiding principles
-'''''''''''''''''''''''''''''''''
+Governance
+''''''''''
 
 The Python Packaging Council will nominate a delegated maintenance team seeded
 with the PEP authors, and reserves the right to intervene in case there are
@@ -642,6 +647,9 @@ The resulting team will be granted permission to operate the registry, including
   consulting upstream projects if there is no obvious choice.
 - Publishing and distributing the registry (``registry.json`` and its schema).
 - Adding co-maintainers to the team as they see fit.
+
+Guiding principles
+''''''''''''''''''
 
 The maintainer team should also document the principles that guide
 the operation of the registry. The PEP authors recommend these initial
@@ -1193,8 +1201,8 @@ version ranges in the ``version`` component, and environment markers appended (e
 The string-only syntax in :pep:`621` was mainly chosen to ease migrations from
 ``requirements.txt`` files. External dependencies have no such constraint, and
 idiomatic TOML tables were preferred after discussion with the Python Packaging
-Council: they are clearer, self-documenting, avoid a PURL derivative, and make
-the keys valid PURLs.
+Council: they are clearer, self-documenting, avoid inventing an ad hoc PURL
+derivative, and make the keys valid PURLs.
 
 As a result, a ``pyproject.toml`` with ``[external]`` contains two ways of
 writing version constraints: PEP 508 strings in ``[project]`` and
