@@ -1270,13 +1270,13 @@ The `Core Metadata`_ specification contains one relevant field, namely
 record the ``external.dependencies`` table, the authors have decided to not
 re-use this field to propagate the external runtime dependencies metadata.
 
-The ``Requires-External`` field has very loosely defined semantics as of
-version 2.4. Essentially: ``name [(version)][; environment marker]`` (with
-square brackets denoting optional fields). It is not defined what valid strings
-for ``name`` are; the example in the specification uses both "C" as a language
-name, and "libpng" as a package name. Tightening up the semantics would be
-backwards incompatible, and leaving it as is seems unsatisfactory. It may also
-break existing (yet undocumented) usage in the wild.
+The ``Requires-External`` field has very loosely defined semantics.
+Essentially: ``name [(version)][; environment marker]`` (with square brackets
+denoting optional fields). It is not defined what valid strings for ``name``
+are; the example in the specification uses both "C" as a language name, and
+"libpng" as a package name. Tightening up the semantics would be backwards
+incompatible, and leaving it as is seems unsatisfactory. It may also break
+existing (yet undocumented) usage in the wild.
 
 Providing a mapping mechanism
 -----------------------------
