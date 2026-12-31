@@ -1188,6 +1188,13 @@ idiomatic TOML tables were preferred after discussion with the Python Packaging
 Council: they are clearer, self-documenting, avoid a PURL derivative, and make
 the keys valid PURLs.
 
+As a result, a ``pyproject.toml`` with ``[external]`` contains two ways of
+writing version constraints: PEP 508 strings in ``[project]`` and
+``[build-system]``, and PURL tables in ``[external]``. The authors consider
+this acceptable, since the two hold different kinds of identifiers and a string
+form would need a PURL derivative. Extending the table form to other tables is
+out of scope for this PEP.
+
 Specific syntax for external dependencies which are also packaged on PyPI
 -------------------------------------------------------------------------
 
