@@ -749,10 +749,11 @@ For ``optional-host-requires``, it is a table where each key specifies an
 extra set of host requirements and whose value is a table of external dependency
 specifiers.
 
-When ``[external].build-requires`` contains any ``pkg:virtual/compiler/*`` entry
-(or a non-virtual that *provides* it), tools MUST assume the Python development
-headers are a host dependency. Projects MAY list ``pkg:generic/python`` under
-``host-requires`` explicitly, for example to add a version constraint or marker.
+When ``[external].build-requires`` contains any ``pkg:virtual/compiler/*``
+entry (or a non-virtual that *provides* it, if the registry is available),
+tools MUST assume the Python development headers are a host dependency.
+Projects MAY list ``pkg:generic/python`` under ``host-requires`` explicitly,
+for example to add a version constraint or marker.
 
 ``dependencies``/``optional-dependencies``
 ''''''''''''''''''''''''''''''''''''''''''
