@@ -351,8 +351,10 @@ and a distro has split off the headers for ``libffi`` into a
 ``libffi-devel``.
 
 Canonical package names are recorded in the central registry (see `Central
-registry`_). How package splits are handled in practice when tools attempt to use
-``[external]`` for installation purposes is out of scope for this PEP.
+registry`_). Ultimately, tools that map identifiers to distro packages
+choose how to apply the split. Typically the development package(s) for
+build and host dependencies, and the runtime package(s) for runtime
+dependencies. See :ref:`rejected-devel-deps`_ for more details.
 
 Python development headers
 ''''''''''''''''''''''''''
@@ -1184,6 +1186,8 @@ it. The authors believe that specific support for this scenario is not
 necessary (or at least, too complex to justify such support); a dependency
 provider for external dependencies can treat PyPI as one possible source for
 obtaining the package.
+
+.. _rejected-devel-deps:
 
 Using library and header names as external dependencies
 -------------------------------------------------------
