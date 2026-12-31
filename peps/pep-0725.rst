@@ -80,7 +80,7 @@ dependencies as part of their error message, this may save users a lot of time.
 
 External dependencies matter beyond packaging and distributing software, too: the
 documentation for some Python projects may require external dependencies too, as
-evidenced by the various configuration options offered to this end by the Read The Docs
+evidenced by the various configuration options offered to this end by the Read the Docs
 platform settings (e.g. `build.apt_packages
 <https://docs.readthedocs.com/platform/stable/config-file/v2.html#build-apt-packages>`__
 or `conda.environment
@@ -354,7 +354,7 @@ Canonical package names are recorded in the central registry (see `Central
 registry`_). Ultimately, tools that map identifiers to distro packages
 choose how to apply the split. Typically the development package(s) for
 build and host dependencies, and the runtime package(s) for runtime
-dependencies. See :ref:`rejected-devel-deps`_ for more details.
+dependencies. See :ref:`rejected-devel-deps` for more details.
 
 Python development headers
 ''''''''''''''''''''''''''
@@ -539,7 +539,7 @@ The string MUST be formatted as follows:
 - If the environment marker field is non empty, add it after a
   semicolon plus a single space separator.
 
-The version(s) and environment marker(s) are copied as written in pyproject.toml.
+The version(s) and environment marker(s) are copied as written in ``pyproject.toml``.
 Tools MAY normalize their whitespace, grouping, ordering, and quoting.
 
 Using square brackets to denote optional fields and angle brackets for
@@ -638,7 +638,7 @@ The maintainer team should also document the principles that guide
 the operation of the registry. The PEP authors recommend these initial
 directions:
 
-- Backwards incompatible changes such as, removing entries or turning a
+- Backwards incompatible changes, such as removing entries or turning a
   canonical entry into an alias, should be avoided. When it happens, the old
   identifier remains as an alias of its replacement, so existing metadata is
   still recognized.
@@ -1111,7 +1111,7 @@ Other examples include:
 - `Grayskull`_ has supported an earlier draft of this metadata (DepURL arrays)
   `since 2024 <https://github.com/conda/grayskull/pull/518>`__.
 - SageMath (a mathematical software distribution) uses an earlier draft of
-  this metadata in production production: their ``pyproject.toml``
+  this metadata in production: their ``pyproject.toml``
   `includes <https://github.com/sagemath/sage/blob/6a8ccf05caaac271b2da4cbd3f5403535e0292e6/pyproject.toml#L122>`__
   a well-populated ``[external]`` table.
 
@@ -1207,8 +1207,6 @@ necessary (or at least, too complex to justify such support); a dependency
 provider for external dependencies can treat PyPI as one possible source for
 obtaining the package.
 
-.. _rejected-devel-deps:
-
 Using library and header names as external dependencies
 -------------------------------------------------------
 
@@ -1218,6 +1216,8 @@ is both too granular, and insufficient (e.g., headers are often unversioned;
 multiple packages may provide the same header or library). Using package names
 is a well-established pattern across packaging ecosystems and should be
 preferred.
+
+.. _rejected-devel-deps:
 
 Splitting host dependencies with explicit ``-dev`` or ``-devel`` suffixes
 -------------------------------------------------------------------------
