@@ -364,10 +364,7 @@ in ``pyproject.toml`` Python itself is an implicit rather than an explicit
 dependency. Hence a choice needs to be made here: add ``python-dev|devel`` implicitly,
 or make each package author add it explicitly under ``[external]``. For
 consistency between Python dependencies and external dependencies, we choose to
-add it implicitly. Python development headers must be assumed to be necessary
-when an ``[external].build-requires`` table contains one or more compiler packages.
-Listing it explicitly is allowed, especially when non default versions or markers
-are needed.
+add it implicitly.
 
 New Core Metadata fields
 ------------------------
@@ -743,6 +740,11 @@ entry represents a host requirement of the project.
 For ``optional-host-requires``, it is a table where each key specifies an
 extra set of host requirements and whose value is a table of external dependency
 specifiers.
+
+When ``[external].build-requires`` contains any ``pkg:virtual/compiler/*`` entry
+(or a non-virtual that *provides* it), tools MUST assume the Python development
+headers are a host dependency. Projects MAY list ``pkg:generic/python`` under
+``host-requires`` explicitly, for example to add a version constraint or marker.
 
 ``dependencies``/``optional-dependencies``
 ''''''''''''''''''''''''''''''''''''''''''
