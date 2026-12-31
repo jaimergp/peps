@@ -535,6 +535,9 @@ The string MUST be formatted as follows:
   single space separator.
 - If the environment marker field is non empty, add it after a
   semicolon plus a single space separator.
+  
+The version(s) and environment marker(s) are copied as written in pyproject.toml.
+Tools MAY normalize their whitespace, grouping, ordering, and quoting.
 
 Using square brackets to denote optional fields and angle brackets for
 variables::
@@ -994,8 +997,8 @@ A synthetic example for completeness
   Requires-External-Dep: pkg:generic/git
   Requires-External-Dep: pkg:generic/libffi >=3; sys_platform == 'linux'
   Provides-External-Extra: gh
-  Requires-External-Dep: pkg:generic/gh; platform_system=='Windows' and extra=='gh'
-  Requires-External-Dep: pkg:generic/gh >=2; platform_system!='Windows' and extra=='gh'
+  Requires-External-Dep: pkg:generic/gh; platform_system == 'Windows' and extra == 'gh'
+  Requires-External-Dep: pkg:generic/gh >=2; platform_system != 'Windows' and extra == 'gh'
   Provides-External-Extra: image
   Requires-External-Dep: pkg:generic/libpng >=1.6; extra == 'image'
   Requires-External-Dep: pkg:github/example-org/libfoo; (sys_platform == 'linux' or sys_platform == 'darwin') and extra == 'image'
