@@ -679,8 +679,8 @@ Changes in Core Metadata
 Deprecations
 ''''''''''''
 
-The ``Requires-External`` Core Metadata field will be marked as *obsolete* and its
-usage will be discouraged.
+The ``Requires-External`` Core Metadata field will be marked as deprecated
+(moved to the Deprecated Fields section of the Core Metadata specification).
 
 Additions
 '''''''''
@@ -1034,8 +1034,7 @@ of this deprecation to be negligible, given its low penetration in the ecosystem
 
 The field will still be recognized by existing tools such as `setuptools-ext`_
 but its usage will be discouraged in the `Python Packaging User Guide`_, similar to
-what is done for obsolete fields like ``Requires`` (deprecated in favor of
-``Requires-Dist``).
+what is done for deprecated fields like ``Requires`` (replaced by ``Requires-Dist``).
 
 Security Implications
 =====================
