@@ -291,7 +291,7 @@ Environment markers
 
 Regular environment markers (as originally defined in :pep:`508`) may
 be attached to each external dependency. PURL qualifiers, which use ``?``
-followed by a package type-specific dependency specifier component, must not
+followed by a package type-specific dependency specifier component, should not
 be used for the purposes for which environment markers suffice. The reason for this is
 pragmatic: environment markers are already used for other metadata in
 ``pyproject.toml``, hence any tooling that is used with ``pyproject.toml`` is
@@ -487,6 +487,8 @@ An external dependency specifier is made of three fields:
 - Required: A valid `PURL`_ identifier, normalized as required by the
   `PURL specification <PURL_>`_. It MUST NOT include a version component
   or a ``vers`` qualifier. Version information is provided separately.
+  It SHOULD NOT use PURL qualifiers to express a condition that an
+  environment marker can express (e.g. ``?os=linux``).
 - Optional version constraints, which MUST be one of:
 
   - The string ``"*"``, to be interpreted as "any version".
