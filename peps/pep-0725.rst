@@ -527,7 +527,9 @@ constraints are needed on each platform, then the array form applies:
 
 In Core Metadata, an external dependency specifier MUST be written as a string.
 For entries set to an array of inline tables, each inline table results in its own
-string.
+string. Each inline table in an array is evaluated on its own: every entry whose
+marker is true applies, and if several apply, all of their version constraints
+must be satisfied.
 
 The string MUST be formatted as follows:
 
@@ -536,7 +538,7 @@ The string MUST be formatted as follows:
   single space separator.
 - If the environment marker field is non empty, add it after a
   semicolon plus a single space separator.
-  
+
 The version(s) and environment marker(s) are copied as written in pyproject.toml.
 Tools MAY normalize their whitespace, grouping, ordering, and quoting.
 
