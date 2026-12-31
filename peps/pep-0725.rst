@@ -1043,6 +1043,15 @@ There are no direct security concerns as this PEP covers how to statically
 define metadata for external dependencies. Any security issues would stem from
 how tools consume the metadata and choose to act upon it.
 
+In particular:
+
+- Tools that turn ``[external]`` metadata into system package installs,
+  which often need elevated privileges, should show the user what will
+  be installed and ask before doing it.
+- A PURL names a project but does not prove where a package comes from.
+  Tools should resolve identifiers only through user-trusted package sources.
+- The central registry is curated, which limits typosquatting through
+  look-alike canonical names or aliases.
 
 How to Teach This
 =================
