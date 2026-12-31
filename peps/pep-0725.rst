@@ -631,15 +631,17 @@ The resulting team will be granted permission to operate the registry, including
 - Triaging community contributions.
 - Deciding which entries are considered canonical, possibly
   consulting upstream projects if there is no obvious choice.
-- Distributing the output documents to the Python community.
+- Publishing and distributing the registry (``registry.json`` and its schema).
 - Adding co-maintainers to the team as they see fit.
 
 The maintainer team should also document the principles that guide
 the operation of the registry. The PEP authors recommend these initial
 directions:
 
-- Stability is taken seriously. Backwards incompatible changes should
-  be avoided whenever possible.
+- Backwards incompatible changes such as, removing entries or turning a
+  canonical entry into an alias, should be avoided. When it happens, the old
+  identifier remains as an alias of its replacement, so existing metadata is
+  still recognized.
 - Addition of entries should be motivated by real-world needs of packages hosted
   on PyPI, and not in pursuit of status or recognition.
 - Prefer distribution-agnostic PURL types instead of distribution-specific
