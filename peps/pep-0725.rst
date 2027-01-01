@@ -241,8 +241,8 @@ depends on the context.
 Specifying external dependencies
 --------------------------------
 
-Identifying packages
-''''''''''''''''''''
+Identifying packages with PURLs
+'''''''''''''''''''''''''''''''
 
 A "Package URL" or `PURL`_ is a widely used URL string for identifying packages
 that is meant to be portable across packaging ecosystems. It follows this syntax::
@@ -345,7 +345,7 @@ We name the combination of a PURL, version constraints, and environment markers
 External dependency tables
 ''''''''''''''''''''''''''
 
-External dependency specifiers are written as TOML tables, in the style of the
+External dependency specifiers are written in ``pyproject.toml`` in the style of the
 dependency tables used by `Cargo
 <https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html>`__,
 `uv sources
@@ -363,8 +363,23 @@ Each key is a PURL, mapping to its version constraints, or an inline table with
       { version = ">=5.4", marker = "sys_platform != 'linux'" }
     ]
 
-Canonical names of dependencies and ``-dev(el)`` split packages
-'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+Choosing the right PURL: the registry
+-------------------------------------
+
+Many packages can be referred to with more than one PURL (e.g.,
+``pkg:generic/arrow`` and ``pkg:github/apache/arrow``). This is central to the
+design behind the PURL specification. By collecting the most common PURLs to
+identify popular libraries and adding a mechanism to express a one-way "alias
+of" relationship, we can label some of them as "canonical": the entries that
+aliases point to. A central registry of canonical identifiers makes it
+possible to validate ``[external]`` tables (e.g. lint unknown entries, suggest
+typo fixes, or propose to replace aliases), and gives hypothetical downstream
+tools a stable set of identifiers to map to their own package names. This
+removes guesswork and ambiguity when choosing identifiers, and keeps metadata
+consistent across projects.
+
+``*-dev(el)`` split packages
+----------------------------
 
 It is fairly common, but far from universal, for distros to split a package
 into two or more packages. In particular, runtime components are often
@@ -387,14 +402,13 @@ and a distro has split off the headers for ``libffi`` into a
 ``libffi-devel`` package, then the tool has to install both ``libffi`` and
 ``libffi-devel``.
 
-Canonical package names are recorded in the central registry (see `Central
-registry`_). Ultimately, tools that map identifiers to distro packages
-choose how to apply the split. Typically the development package(s) for
-build and host dependencies, and the runtime package(s) for runtime
-dependencies. See :ref:`rejected-devel-deps` for more details.
+Ultimately, tools that map identifiers to distro packages choose how to apply
+the split. Typically the development package(s) for build and host
+dependencies, and the runtime package(s) for runtime dependencies. See
+:ref:`rejected-devel-deps` for more details.
 
 Python development headers
-''''''''''''''''''''''''''
+--------------------------
 
 Python headers and other build support files may also be split. This is the
 same situation as in the section above (because Python is simply a regular
@@ -494,21 +508,6 @@ rationale given in :pep:`735` for introducing ``[dependency-groups]``. The
 intended usage and semantics of inclusion/exclusion into Core Metadata
 are thus identical to ``[dependency-groups]``: ``external.optional-dependencies``
 will show up in Core Metadata, while ``external.dependency-groups`` will not.
-
-Canonical identifiers
----------------------
-
-Many packages can be referred to with more than one PURL (e.g.,
-``pkg:generic/arrow`` and ``pkg:github/apache/arrow``). This is central to the
-design behind the PURL specification. By collecting the most common PURLs to
-identify popular libraries and adding a mechanism to express a one-way "alias
-of" relationship, we can label some of them as "canonical": the entries that
-aliases point to. A central registry of canonical identifiers makes it
-possible to validate ``[external]`` tables (e.g. lint unknown entries, suggest
-typo fixes, or propose to replace aliases), and gives hypothetical downstream
-tools a stable set of identifiers to map to their own package names. This
-removes guesswork and ambiguity when choosing identifiers, and keeps metadata
-consistent across projects.
 
 Specification
 =============
