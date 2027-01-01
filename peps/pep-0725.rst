@@ -52,12 +52,15 @@ to express those dependencies in standardized metadata [#pkgconfig-specification
 [#singular-vision-native-deps]_, [#pypacking-native-deps]_. Key motivators for
 this PEP are to:
 
-- Enable tools to automatically map external dependencies to packages in other
-  packaging repositories.
+- Provide a canonical place for package authors to record this dependency
+  information in a standardized way.
 - Make it possible to include needed dependencies in error messages emitted by
   Python package installers and build frontends.
-- Provide a canonical place for package authors to record this dependency
-  information.
+- Enable tools to automatically map external dependencies to packages in other
+  packaging repositories.
+
+Downstream distribution and analysis
+------------------------------------
 
 Packaging ecosystems like Linux distros, conda, Homebrew, Spack or Nix need
 full sets of dependencies for Python packages, and have tools like pyp2spec_
@@ -74,13 +77,19 @@ reliable.
 Dependency analysis tools like Repology_, Dependabot_ and libraries.io_ could
 also use this information.
 
+Logging and error reporting
+---------------------------
+
 Packages with external dependencies are typically hard to build from source,
 and error messages from build failures tend to be hard to decipher for end
 users. Missing external dependencies on the end user's system are the most
 likely cause of build failures. If installers can show the required external
 dependencies as part of their error message, this may save users a lot of time.
 
-External dependencies matter beyond packaging and distributing software, too: the
+Documentation and application deployment
+----------------------------------------
+
+External dependencies matter beyond packaging and distributing software. The
 documentation for some Python projects may require external dependencies too, as
 evidenced by the various configuration options offered to this end by the Read the Docs
 platform settings (e.g. `build.apt_packages
@@ -91,8 +100,14 @@ in their `Configuration file reference
 <https://docs.readthedocs.com/platform/stable/config-file/v2.html>`__)
 or `Netlify's dependencies configuration
 <https://docs.netlify.com/build/configure-builds/manage-dependencies/#python>`__.
-This also applies to other platform deployments like web applications or dashboards
-(e.g. FastAPI Cloud or Streamlit Community Cloud).
+This also applies to other platform deployments like web applications or dashboards;
+e.g. Dash Enterprise's `Aptfile
+<https://dash.plotly.com/dash-enterprise/app-environment?de-version=6.4#apt-packages>`__
+or Streamlit Community Cloud's `packages.txt
+<https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies>`__.
+
+Auditing tooling
+----------------
 
 Software bill of materials (SBOM) generation tools may also be able to use this
 information, e.g. for flagging that external dependencies listed in
@@ -100,16 +115,23 @@ information, e.g. for flagging that external dependencies listed in
 within the wheel. :pep:`770`, which standardizes how SBOMs are included in
 wheels, contains an instructive section on how that PEP differs from this one.
 
-At the moment, information on external dependencies is only captured in
+Maintainability
+---------------
+
+In most cases, information on external dependencies is only captured in
 installation documentation of individual packages. It is hard to maintain for
 package authors and tends to go out of date. It's also hard for users and
 distro packagers to find it. Having a canonical place to record this dependency
-information will improve this situation, and this is what we want to achieve by
-defining the ``[external]`` tables.
+information will improve this situation, one of our key goals by proposing the
+``[external]`` tables.
+
+Registry
+--------
 
 This PEP also proposes a central registry of canonical PURLs (see `Central
 registry`_) to help users choose suitable identifiers for their external
-dependencies. This PEP does not try to specify how this metadata should be
+dependencies, either by querying it directly or via support tools like linters
+or validators. This PEP does not try to specify how this metadata should be
 *used* or mapped to target ecosystems. Curious readers may refer to :pep:`804`
 (currently deferred) to explore an attempt at tackling that issue.
 
