@@ -540,8 +540,13 @@ An external dependency specifier is made of three fields:
   `dependency specifiers`_ (as originally specified in :pep:`508`). Empty
   values MAY be used to mean the same as unset.
 
-In ``pyproject.toml``, these three fields are written as table entries. The key
-MUST be the required PURL identifier, and the value MUST be one of:
+We define two ways of presenting these fields: as a key-value pair, or as a
+string.
+
+Key-value pair
+''''''''''''''
+
+The key MUST be the required PURL identifier, and the value MUST be one of:
 
 - A non-empty string with the version constraints. ``"*"`` means any version.
 - A non-empty inline table that allows the optional keys ``version`` (the version
@@ -561,13 +566,12 @@ constraints are needed on each platform, then the array form applies:
       { version = ">=4", marker = "sys_platform != 'win32'" },
     ]
 
-In Core Metadata, an external dependency specifier MUST be written as a string.
-For entries set to an array of inline tables, each inline table results in its own
-string. Each inline table in an array is evaluated on its own: every entry whose
-marker is true applies, and if several apply, all of their version constraints
-must be satisfied.
+.. _string-format:
 
-The string MUST be formatted as follows:
+String format
+'''''''''''''
+
+The resulting string MUST be formatted as follows:
 
 - The normalized PURL identifier goes first.
 - If the version value is not ``"*"``, it goes next after a
@@ -589,6 +593,128 @@ For example::
   pkg:generic/libffi >=3
   pkg:generic/libffi; sys_platform == 'win32'
   pkg:generic/libffi >=3; sys_platform == 'win32'
+
+Changes in ``pyproject.toml``
+-----------------------------
+
+Note that ``pyproject.toml`` content follows the conventions introduced
+in :pep:`621`.
+
+External dependency specifier entries in this section MUST be formatted
+as a `key-value pair`_.
+
+Table name
+''''''''''
+
+Tools MUST specify fields defined by this PEP in a table named ``[external]``.
+No tools may add fields to this table which are not defined by this PEP or
+subsequent PEPs. The lack of an ``[external]`` table means the package either
+does not have any external dependencies, or the ones it does have are assumed
+to be present on the system already.
+
+``build-requires``/``optional-build-requires``
+''''''''''''''''''''''''''''''''''''''''''''''
+
+- Format: ``build-requires`` is a table of external dependency specifiers.
+  ``optional-build-requires`` is a table of tables of external dependency specifiers.
+- `Core metadata`_: N/A
+
+The (optional) external build requirements needed to build the project.
+
+For ``build-requires``, it is a table of external dependency specifiers. Each
+entry represents a build requirement of the project.
+
+For ``optional-build-requires``, it is a table where each key specifies an
+extra set of build requirements and whose value is a table of external dependency
+specifiers.
+
+``host-requires``/``optional-host-requires``
+''''''''''''''''''''''''''''''''''''''''''''
+
+- Format: ``host-requires`` is a table of external dependency specifiers.
+  ``optional-host-requires`` is a table of tables of external dependency specifiers.
+- `Core metadata`_: N/A
+
+The (optional) external host requirements needed to build the project.
+
+For ``host-requires``, it is a table of external dependency specifiers. Each
+entry represents a host requirement of the project.
+
+For ``optional-host-requires``, it is a table where each key specifies an
+extra set of host requirements and whose value is a table of external dependency
+specifiers.
+
+When ``[external].build-requires`` contains any ``pkg:virtual/compiler/*``
+entry (or a non-virtual that *provides* it, if the registry is available),
+tools MUST assume the Python development headers are a host dependency.
+Projects MAY list ``pkg:generic/python`` under ``host-requires`` explicitly,
+for example to add a version constraint or marker.
+
+``dependencies``/``optional-dependencies``
+''''''''''''''''''''''''''''''''''''''''''
+
+- Format: ``dependencies`` is a table of external dependency specifiers.
+  ``optional-dependencies`` is a table of tables of external dependency specifiers.
+- `Core metadata`_: ``Requires-External-Dep``, ``Provides-External-Extra``
+
+The (optional) runtime dependencies of the project.
+
+For ``dependencies``, it is a table of external dependency specifiers. Each
+entry represents a dependency of the project, and must be added to `Core
+Metadata`_ as a ``Requires-External-Dep`` field (one per inline table, if the
+value is an array).
+
+For ``optional-dependencies``, it is a table where each key specifies an *extra*
+and whose value is a table of external dependency specifiers. For each
+``optional-dependencies`` group:
+
+- The name of the group MUST be added to `Core Metadata`_ as a
+  ``Provides-External-Extra`` field.
+- The external dependency specifiers in that group MUST be added to `Core
+  Metadata`_ as a ``Requires-External-Dep`` field (one per inline table, if the
+  value is an array), with the corresponding ``extra == '<name>'`` environment marker.
+  If a specifier already has a marker, the two conditions MUST be combined so
+  that both must be true.
+
+``dependency-groups``
+'''''''''''''''''''''
+
+- Format: A table where each key is the name of the group, and the values are
+  tables of external dependency specifiers keyed by PURLs. These tables MAY
+  also contain an ``include-group`` key, whose value is the name of another
+  group, or an array of names.
+- `Core metadata`_: N/A
+
+PEP 735-style dependency groups, but using subtables of external dependency
+specifiers instead of arrays of PEP 508 strings. Group inclusion happens
+within ``external.dependency-groups`` only. Every other detail (e.g.
+resolution algorithm, name normalization) follows the official
+`dependency groups specification`_.
+
+Changes in Core Metadata
+------------------------
+
+Additions
+'''''''''
+
+Two new fields are added to Core Metadata:
+
+- ``Requires-External-Dep``. An external requirement expressed as an :ref:`external
+  dependency specifier string <string-format>`.
+- ``Provides-External-Extra``. The name of a group found in
+  ``external.optional-dependencies``.
+
+Deprecations
+''''''''''''
+
+The ``Requires-External`` Core Metadata field will be marked as deprecated
+(moved to the Deprecated Fields section of the Core Metadata specification).
+
+Version bump
+''''''''''''
+
+Given that the proposed changes are purely additive, the Core Metadata
+version will be bumped to 2.8 (or the next minor version).
 
 Central registry
 ----------------
@@ -710,129 +836,6 @@ Some examples::
 Ultimately, this may need to be decided on a case-by-case basis, with
 that preference stated through ``alias_of`` fields that point to the
 canonical (hence preferred) entry.
-
-Changes in Core Metadata
-------------------------
-
-Deprecations
-''''''''''''
-
-The ``Requires-External`` Core Metadata field will be marked as deprecated
-(moved to the Deprecated Fields section of the Core Metadata specification).
-
-Additions
-'''''''''
-
-Two new fields are added to Core Metadata:
-
-- ``Requires-External-Dep``. An external requirement expressed as an external
-  dependency specifier string.
-- ``Provides-External-Extra``. An *extra* group that carries external dependencies
-  (as found in ``Requires-External-Dep``) only.
-
-Version bump
-''''''''''''
-
-Given that the proposed changes are purely additive, the Core Metadata
-version will be bumped to 2.8 (or the next minor version).
-
-This will only impact PyPI and tools that want to support external runtime dependencies;
-other tools need no changes.
-
-
-Changes in ``pyproject.toml``
------------------------------
-
-Note that ``pyproject.toml`` content follows the conventions introduced
-in :pep:`621`.
-
-Table name
-''''''''''
-
-Tools MUST specify fields defined by this PEP in a table named ``[external]``.
-No tools may add fields to this table which are not defined by this PEP or
-subsequent PEPs. The lack of an ``[external]`` table means the package either
-does not have any external dependencies, or the ones it does have are assumed
-to be present on the system already.
-
-``build-requires``/``optional-build-requires``
-''''''''''''''''''''''''''''''''''''''''''''''
-
-- Format: ``build-requires`` is a table of external dependency specifiers.
-  ``optional-build-requires`` is a table of tables of external dependency specifiers.
-- `Core metadata`_: N/A
-
-The (optional) external build requirements needed to build the project.
-
-For ``build-requires``, it is a table of external dependency specifiers. Each
-entry represents a build requirement of the project.
-
-For ``optional-build-requires``, it is a table where each key specifies an
-extra set of build requirements and whose value is a table of external dependency
-specifiers.
-
-``host-requires``/``optional-host-requires``
-''''''''''''''''''''''''''''''''''''''''''''
-
-- Format: ``host-requires`` is a table of external dependency specifiers.
-  ``optional-host-requires`` is a table of tables of external dependency specifiers.
-- `Core metadata`_: N/A
-
-The (optional) external host requirements needed to build the project.
-
-For ``host-requires``, it is a table of external dependency specifiers. Each
-entry represents a host requirement of the project.
-
-For ``optional-host-requires``, it is a table where each key specifies an
-extra set of host requirements and whose value is a table of external dependency
-specifiers.
-
-When ``[external].build-requires`` contains any ``pkg:virtual/compiler/*``
-entry (or a non-virtual that *provides* it, if the registry is available),
-tools MUST assume the Python development headers are a host dependency.
-Projects MAY list ``pkg:generic/python`` under ``host-requires`` explicitly,
-for example to add a version constraint or marker.
-
-``dependencies``/``optional-dependencies``
-''''''''''''''''''''''''''''''''''''''''''
-
-- Format: ``dependencies`` is a table of external dependency specifiers.
-  ``optional-dependencies`` is a table of tables of external dependency specifiers.
-- `Core metadata`_: ``Requires-External-Dep``, ``Provides-External-Extra``
-
-The (optional) runtime dependencies of the project.
-
-For ``dependencies``, it is a table of external dependency specifiers. Each
-entry represents a dependency of the project, and must be added to `Core
-Metadata`_ as a ``Requires-External-Dep`` field (one per inline table, if the
-value is an array).
-
-For ``optional-dependencies``, it is a table where each key specifies an *extra*
-and whose value is a table of external dependency specifiers. For each
-``optional-dependencies`` group:
-
-- The name of the group MUST be added to `Core Metadata`_ as a
-  ``Provides-External-Extra`` field.
-- The external dependency specifiers in that group MUST be added to `Core
-  Metadata`_ as a ``Requires-External-Dep`` field (one per inline table, if the
-  value is an array), with the corresponding ``extra == '<name>'`` environment marker.
-  If a specifier already has a marker, the two conditions MUST be combined so
-  that both must be true.
-
-``dependency-groups``
-'''''''''''''''''''''
-
-- Format: A table where each key is the name of the group, and the values are
-  tables of external dependency specifiers keyed by PURLs. These tables MAY
-  also contain an ``include-group`` key, whose value is the name of another
-  group, or an array of names.
-- `Core metadata`_: N/A
-
-PEP 735-style dependency groups, but using subtables of external dependency
-specifiers instead of arrays of PEP 508 strings. Group inclusion happens
-within ``external.dependency-groups`` only. Every other detail (e.g.
-resolution algorithm, name normalization) follows the official
-`dependency groups specification`_.
 
 Examples
 --------
